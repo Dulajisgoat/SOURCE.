@@ -119,7 +119,7 @@ body.no-webgl{background:radial-gradient(ellipse at 30% 20%,#3a1c0c 0%,var(--bg)
 .screen-lines i:nth-child(4){width:68%;background:var(--tok-value)}
 .screen-lines i:nth-child(5){width:30%;background:var(--tok-number)}
 .screen-lines i:nth-child(6){width:72%;background:var(--tok-attr)}
-@media(max-width:900px){.device-section{grid-template-columns:1fr;text-align:center}.device-text p{margin:0 auto}.device-art{margin-top:10px}}
+@media(max-width:900px){.device-section{grid-template-columns:1fr}.device-text p{margin:0 auto}.device-art{margin-top:10px}}
 
 /* ===================== APP AREA: black box + dock ===================== */
 .app-area{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:10px 28px 54px;display:flex;flex-direction:column;align-items:center}
@@ -157,7 +157,8 @@ html[data-theme="light"] .black-box{background:#3A2A20}
 .message{margin:12px 24px 0;padding:10px 13px;border:1px solid rgba(255,255,255,.1);border-radius:9px;font-size:11px;line-height:1.6;background:rgba(255,255,255,.04);color:#F3E9DE}
 .message.error{color:var(--bad);border-color:color-mix(in srgb,var(--bad),transparent 55%)}
 .message.notice{color:var(--good)}
-.copy-pill{position:fixed;left:50%;bottom:28px;z-index:95;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#000;color:#E8822E;border:1px solid rgba(232,130,46,.35);border-radius:999px;padding:10px 20px;font:600 12px 'Inter',-apple-system,sans-serif;letter-spacing:.2px;white-space:nowrap;box-shadow:var(--shadow);cursor:pointer;transition:opacity .25s var(--ease),transform .25s var(--ease),color .15s var(--ease)}
+.copy-pill:empty{display:none}
+.copy-pill{position:fixed;left:50%;bottom:28px;z-index:9400;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#000;color:#E8822E;border:1px solid rgba(232,130,46,.35);border-radius:999px;padding:10px 20px;font:600 12px 'Inter',-apple-system,sans-serif;letter-spacing:.2px;white-space:nowrap;box-shadow:var(--shadow);cursor:pointer;transition:opacity .25s var(--ease),transform .25s var(--ease),color .15s var(--ease)}
 .copy-pill.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .copy-pill{display:inline-flex;align-items:center;gap:8px}
 .copy-pill svg{flex-shrink:0}
@@ -246,14 +247,14 @@ mark{background:color-mix(in srgb,var(--accent),transparent 65%);color:inherit;b
 
 .status-bar{display:flex;gap:16px;padding:7px 14px;border-top:1px solid rgba(255,255,255,.08);font-family:'JetBrains Mono',monospace;font-size:9px;color:#8C8075;flex-wrap:wrap}
 
-/* Dock — a side panel on the right edge that slides in and out */
-:root{--dock-w:70px;--dock-gap:18px}
-.dock{position:fixed;top:50%;right:var(--dock-gap);z-index:80;width:var(--dock-w);max-height:calc(100vh - 36px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:20px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);backdrop-filter:blur(10px);transform:translateY(-50%);transition:transform .35s var(--ease),width .35s var(--ease)}
+/* Dock — a side panel on the RIGHT edge that slides in and out, follows the camera, and stays above the page content */
+:root{--dock-w:70px;--dock-gap:18px;--dock-z:400}
+.dock{position:fixed;top:50%;left:auto;right:var(--dock-gap);z-index:var(--dock-z);width:var(--dock-w);max-height:calc(100vh - 36px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:20px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);backdrop-filter:blur(10px);transform:translateY(-50%);translate:var(--cam-x,0px) var(--cam-y,0px);transition:transform .35s var(--ease),width .35s var(--ease)}
 .faq-view{display:none;width:100%;flex-direction:column;gap:8px;text-align:left;color:var(--text)}
 body.faq-open .faq-view{display:flex}
 body.faq-open .dock>:not(.faq-view){display:none}
 body.faq-open .dock{width:min(300px,calc(100vw - 40px));align-items:stretch;padding:12px}
-body.faq-open:not(.dock-closed) .dock-toggle{right:calc(var(--dock-gap) + min(300px,calc(100vw - 40px)) + 10px)}
+body.faq-open:not(.dock-closed) .dock-toggle{right:calc(var(--dock-gap) + min(300px,calc(100vw - 40px)) + 10px);left:auto}
 .faq-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px}
 .faq-title{font-size:12px;font-weight:600;letter-spacing:-.2px}
 .faq-back{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:var(--elevated);color:var(--text);font-size:11px;font-weight:500}
@@ -276,11 +277,11 @@ body.faq-open:not(.dock-closed) .dock-toggle{right:calc(var(--dock-gap) + min(30
 .dock .faq-back:hover{border-color:#fff}
 .dock .faq-item{background:#111;border-color:rgba(255,255,255,.14)}
 body.dock-closed .dock{transform:translateY(-50%) translateX(calc(100% + var(--dock-gap) + 20px));pointer-events:none}
-.dock-toggle{position:fixed;top:50%;right:calc(var(--dock-gap) + var(--dock-w) + 10px);z-index:81;width:28px;height:56px;border-radius:12px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text);display:flex;align-items:center;justify-content:center;transform:translateY(-50%);transition:right .35s var(--ease),background .15s var(--ease)}
+.dock-toggle{position:fixed;top:50%;left:auto;right:calc(var(--dock-gap) + var(--dock-w) + 10px);z-index:calc(var(--dock-z) + 1);width:28px;height:56px;border-radius:12px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text);display:flex;align-items:center;justify-content:center;transform:translateY(-50%);translate:var(--cam-x,0px) var(--cam-y,0px);transition:right .35s var(--ease),background .15s var(--ease)}
 .dock-toggle:hover{background:var(--elevated)}
-.dock-toggle svg{transition:transform .35s var(--ease)}
-body.dock-closed .dock-toggle{right:10px}
-body.dock-closed .dock-toggle svg{transform:rotate(180deg)}
+.dock-toggle svg{transform:rotate(180deg);transition:transform .35s var(--ease)}
+body.dock-closed .dock-toggle{right:10px;left:auto}
+body.dock-closed .dock-toggle svg{transform:rotate(0deg)}
 .dock-btn{display:flex;flex-direction:column;align-items:center;gap:4px;width:54px;padding:7px 2px 6px;border-radius:13px;color:var(--text-2);transition:background .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
 .dock-btn svg{margin:0 auto}
 .dock-btn span{font-size:8.5px;letter-spacing:.2px;white-space:nowrap}
@@ -294,8 +295,8 @@ footer .dot{color:var(--accent)}
 footer p{margin:0}
 .footer-note{margin-left:auto;text-align:right;max-width:280px;line-height:1.6}
 
-/* Overlays */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:90;animation:fade-in .15s var(--ease)}
+/* Overlays — modals must still sit above the dock */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:9100;animation:fade-in .15s var(--ease)}
 .overlay[hidden]{display:none}
 .overlay-panel{width:min(420px,92vw);background:var(--panel-solid);border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow)}
 .overlay-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
@@ -341,7 +342,7 @@ kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:var(--ele
 
 /* ===================== LOADING SCREEN ===================== */
 body.pre-load{overflow:hidden}
-.loader{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#140D0A;transition:opacity .65s var(--ease),transform .65s var(--ease);will-change:opacity,transform}
+.loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#140D0A;transition:opacity .65s var(--ease),transform .65s var(--ease);will-change:opacity,transform}
 html[data-theme="light"] .loader{background:#FBF4EC}
 .loader.done{opacity:0;transform:scale(1.1);pointer-events:none}
 .loader-cube-wrap{perspective:650px}
@@ -575,7 +576,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
       </button>
     </nav>
     <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true" aria-controls="dockNav" aria-label="Hide dock">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5 12.5 10 7 15.5"/></svg>
+      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5 7.5 10 13 15.5"/></svg>
     </button>
   </section>
 
@@ -916,6 +917,10 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     const t=(performance.now()-clockStart)/1000;
     rot.x+=(mouse.y*0.08-rot.x)*0.02;rot.y+=(mouse.x*0.12-rot.y)*0.02;
     renderFrame(t);
+    // Dock and toggle drift with the camera so they feel attached to the scene
+    const rs=document.documentElement.style;
+    rs.setProperty('--cam-x',(rot.y*200).toFixed(1)+'px');
+    rs.setProperty('--cam-y',(-rot.x*200).toFixed(1)+'px');
   }
 
   if(initScene()){
