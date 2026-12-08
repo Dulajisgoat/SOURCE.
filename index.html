@@ -121,7 +121,7 @@ body.no-webgl{background:radial-gradient(ellipse at 30% 20%,#3a1c0c 0%,var(--bg)
 .screen-lines i:nth-child(6){width:72%;background:var(--tok-attr)}
 @media(max-width:900px){.device-section{grid-template-columns:1fr}.device-text p{margin:0 auto}.device-art{margin-top:10px}}
 
-/* ===================== APP AREA: black box + dock ===================== */
+/* ===================== APP AREA: black box ===================== */
 .app-area{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:10px 28px 54px;display:flex;flex-direction:column;align-items:center}
 .black-box{width:100%;max-width:860px;background:#3A2A20;border:1px solid rgba(255,255,255,.08);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;min-height:0;display:flex;flex-direction:column;color:var(--text)}
 html[data-theme="light"] .black-box{background:#3A2A20}
@@ -162,8 +162,9 @@ html[data-theme="light"] .black-box{background:#3A2A20}
 .copy-pill.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .copy-pill{display:inline-flex;align-items:center;gap:8px}
 .copy-pill svg{flex-shrink:0}
+.copy-pill:hover{color:#FF9340}
 
-/* Site header: brand pill (top left) and light/dark icon (top right). Dark mode uses black chips; light mode is the inverse. */
+/* Site header: brand pill (top left) and light/dark icon (top right). */
 :root{--chip-bg:#000;--chip-fg:#fff;--chip-border:rgba(255,255,255,.2);--chip-dot:#fff}
 html[data-theme="light"]{--chip-bg:#fff;--chip-fg:#000;--chip-border:rgba(0,0,0,.12);--chip-dot:#000}
 .site-header{position:fixed;top:14px;left:18px;right:18px;z-index:75;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
@@ -176,15 +177,6 @@ html[data-theme="light"]{--chip-bg:#fff;--chip-fg:#000;--chip-border:rgba(0,0,0,
 .theme-btn .ico-moon{display:none}
 html[data-theme="light"] .theme-btn .ico-moon{display:block}
 html[data-theme="light"] .theme-btn .ico-sun{display:none}
-.copy-pill:hover{color:#FF9340}
-
-/* Empty state */
-.empty-state{margin:10px 24px 24px;padding:30px 0;border-top:1px solid rgba(255,255,255,.08)}
-.empty-mark{font-family:'JetBrains Mono',monospace;font-size:20px;color:#8C8075}
-.empty-state h2{font-size:16px;font-weight:600;letter-spacing:-.3px;margin:13px 0 6px;color:#F3E9DE}
-.empty-state p{font-size:11.5px;color:#8C8075;margin:0}
-.empty-rule{height:1px;background:rgba(255,255,255,.08);margin:20px 0 14px}
-.empty-facts{display:flex;gap:18px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.5px;color:#8C8075}
 
 /* Workspace (lives inside the black box) */
 .workspace{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -238,6 +230,7 @@ html[data-theme="light"] .theme-btn .ico-sun{display:none}
 .code-scroll{display:flex;overflow:auto;max-height:320px;background:#2A1E17;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;tab-size:2}
 .code-scroll pre{margin:0;padding:16px 0;white-space:pre;min-height:100%}
 .line-numbers{position:sticky;left:0;flex:0 0 44px;text-align:right;padding-right:12px!important;color:#8C7B6E;background:#2A1E17;border-right:1px solid rgba(255,255,255,.08);user-select:none}
+.code-scroll.no-lines .line-numbers{display:none}
 .code-content{padding-left:16px!important;padding-right:22px!important;min-width:max-content;color:#F3E9DE}
 .code-scroll.wrap .code-content{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1}
 .code-scroll.wrap .line-numbers{flex-basis:34px}
@@ -247,70 +240,60 @@ mark{background:color-mix(in srgb,var(--accent),transparent 65%);color:inherit;b
 
 .status-bar{display:flex;gap:16px;padding:7px 14px;border-top:1px solid rgba(255,255,255,.08);font-family:'JetBrains Mono',monospace;font-size:9px;color:#8C8075;flex-wrap:wrap}
 
-/* Dock — a side panel on the RIGHT edge that slides in and out, follows the camera, and stays above the page content */
-:root{--dock-w:70px;--dock-gap:18px;--dock-z:400}
-.dock{position:fixed;top:50%;left:auto;right:var(--dock-gap);z-index:var(--dock-z);width:var(--dock-w);max-height:calc(100vh - 36px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:20px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);backdrop-filter:blur(10px);transform:translateY(-50%);translate:var(--cam-x,0px) var(--cam-y,0px);transition:transform .35s var(--ease),width .35s var(--ease)}
-.faq-view{display:none;width:100%;flex-direction:column;gap:8px;text-align:left;color:var(--text)}
-body.faq-open .faq-view{display:flex}
-body.faq-open .dock>:not(.faq-view){display:none}
-body.faq-open .dock{width:min(300px,calc(100vw - 40px));align-items:stretch;padding:12px}
-body.faq-open:not(.dock-closed) .dock-toggle{right:calc(var(--dock-gap) + min(300px,calc(100vw - 40px)) + 10px);left:auto}
-.faq-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px}
-.faq-title{font-size:12px;font-weight:600;letter-spacing:-.2px}
-.faq-back{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:var(--elevated);color:var(--text);font-size:11px;font-weight:500}
-.faq-back:hover{border-color:var(--text-2)}
-.faq-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto;padding-right:2px}
-.faq-item{border:1px solid var(--border);border-radius:10px;background:var(--panel-solid)}
-.faq-item summary{cursor:pointer;padding:9px 11px;font-size:11.5px;font-weight:500;color:var(--text);list-style:none}
-.faq-item summary::-webkit-details-marker{display:none}
-.faq-item summary::after{content:"+";float:right;color:var(--text-2)}
-.faq-item[open] summary::after{content:"\2013"}
-.faq-item p{margin:0;padding:0 11px 10px;font-size:11px;line-height:1.65;color:var(--text-2)}
-/* Dock: black panel with white text */
-.dock{background:#000;border-color:rgba(255,255,255,.12);color:#fff}
-.dock .dock-btn{color:#fff}
-.dock .dock-btn:hover{background:rgba(255,255,255,.14);color:#fff}
-.dock .dock-btn.selected{background:var(--accent);color:#fff}
-.dock .dock-sep{background:rgba(255,255,255,.18)}
-.dock .faq-title,.dock .faq-item summary,.dock .faq-item p,.dock .faq-item summary::after{color:#fff}
-.dock .faq-back{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#fff}
-.dock .faq-back:hover{border-color:#fff}
-.dock .faq-item{background:#111;border-color:rgba(255,255,255,.14)}
-body.dock-closed .dock{transform:translateY(-50%) translateX(calc(100% + var(--dock-gap) + 20px));pointer-events:none}
-.dock-toggle{position:fixed;top:50%;left:auto;right:calc(var(--dock-gap) + var(--dock-w) + 10px);z-index:calc(var(--dock-z) + 1);width:28px;height:56px;border-radius:12px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text);display:flex;align-items:center;justify-content:center;transform:translateY(-50%);translate:var(--cam-x,0px) var(--cam-y,0px);transition:right .35s var(--ease),background .15s var(--ease)}
-.dock-toggle:hover{background:var(--elevated)}
-.dock-toggle svg{transform:rotate(180deg);transition:transform .35s var(--ease)}
-body.dock-closed .dock-toggle{right:10px;left:auto}
-body.dock-closed .dock-toggle svg{transform:rotate(0deg)}
-.dock-btn{display:flex;flex-direction:column;align-items:center;gap:4px;width:54px;padding:7px 2px 6px;border-radius:13px;color:var(--text-2);transition:background .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
-.dock-btn svg{margin:0 auto}
-.dock-btn span{font-size:8.5px;letter-spacing:.2px;white-space:nowrap}
-.dock-btn:hover{background:var(--elevated);color:var(--text);transform:translateY(-2px)}
-.dock-btn.selected{background:var(--accent);color:var(--accent-ink)}
-.dock-sep{width:24px;height:1px;align-self:center;margin:4px 0;background:var(--border)}
-
 footer{position:relative;z-index:2;max-width:1280px;margin:0 auto;border-top:1px solid var(--border);padding:16px 28px 30px;display:flex;align-items:center;gap:16px;color:var(--text-2);font-family:'JetBrains Mono',monospace;font-size:9.5px}
 footer strong{color:var(--text);font-weight:600}
 footer .dot{color:var(--accent)}
 footer p{margin:0}
 .footer-note{margin-left:auto;text-align:right;max-width:280px;line-height:1.6}
 
-/* Overlays — modals must still sit above the dock */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:9100;animation:fade-in .15s var(--ease)}
-.overlay[hidden]{display:none}
-.overlay-panel{width:min(420px,92vw);background:var(--panel-solid);border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow)}
-.overlay-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
-.overlay-head h3{margin:0;font-size:12.5px;font-weight:600}
-.overlay-body{padding:16px}
-.overlay-body label{display:block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:1px;color:var(--text-2);margin-bottom:8px}
+/* ===================== BOTTOM BAR: FAQ + Settings (CSS icons) ===================== */
+.bottom-bar{position:relative;z-index:2;max-width:880px;margin:0 auto;padding:30px 0 70px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.bottom-icons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.css-btn{display:flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--panel-solid);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:600;box-shadow:var(--shadow);transition:transform .2s var(--ease),background .15s var(--ease),color .15s var(--ease)}
+.css-btn:hover{transform:translateY(-2px);background:var(--elevated)}
+.css-btn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* CSS-only icons */
+.icon-faq{position:relative;display:inline-block;width:20px;height:20px;border:2px solid currentColor;border-radius:50%;flex-shrink:0}
+.icon-faq::before{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1}
+.icon-gear{position:relative;display:inline-block;width:20px;height:20px;border:3px dotted currentColor;border-radius:50%;flex-shrink:0}
+.icon-gear::after{content:"";position:absolute;inset:3px;border:2px solid currentColor;border-radius:50%}
+
+.bottom-panel{width:min(640px,100%);background:var(--panel-solid);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;animation:fade-in .2s var(--ease)}
+.bottom-panel[hidden]{display:none}
+.bottom-panel-head{padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text)}
+.bottom-panel-body{padding:6px 18px 16px}
+
+/* FAQ items */
+.faq-list{display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.faq-item{border:1px solid var(--border);border-radius:10px;background:var(--elevated)}
+.faq-item summary{cursor:pointer;padding:10px 12px;font-size:12px;font-weight:500;color:var(--text);list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";float:right;color:var(--text-2)}
+.faq-item[open] summary::after{content:"\2013"}
+.faq-item p{margin:0;padding:0 12px 11px;font-size:11.5px;line-height:1.7;color:var(--text-2)}
+
+/* Settings rows and toggle switches */
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:0}
+.setting-stack{flex-direction:column;align-items:stretch;gap:8px}
+.setting-label{display:block;font-size:12.5px;color:var(--text);font-weight:500}
+.setting-hint{display:block;font-size:10.5px;color:var(--text-2);margin-top:3px;line-height:1.5}
+.switch{position:relative;width:42px;height:24px;flex-shrink:0}
+.switch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:1}
+.switch-track{position:absolute;inset:0;border-radius:999px;background:var(--elevated);border:1px solid var(--border);transition:background .2s var(--ease),border-color .2s var(--ease)}
+.switch-track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--text-2);transition:transform .2s var(--ease),background .2s var(--ease)}
+.switch input:checked + .switch-track{background:var(--accent);border-color:var(--accent)}
+.switch input:checked + .switch-track::after{transform:translateX(18px);background:#fff}
+.switch input:focus-visible + .switch-track{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Settings API field */
 .api-row{display:flex;gap:8px}
 .api-input{flex:1;min-width:0;height:36px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:0 10px;font-size:12px;outline:none}
 .api-input:focus{border-color:var(--accent)}
 .secondary-button{height:36px;padding:0 13px;border-radius:8px;border:1px solid var(--border);background:var(--elevated);color:var(--text);font-size:11.5px;font-weight:500}
 .secondary-button:hover{border-color:var(--text-2)}
-.small{font-size:10.5px;margin:10px 0 0}
-.shortcut-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.shortcut-list li{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.small{font-size:10.5px;margin:4px 0 0}
 kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:var(--elevated);border:1px solid var(--border);border-radius:5px;padding:2px 6px}
 
 @media(max-width:900px){
@@ -335,8 +318,6 @@ kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:var(--ele
   .empty-state,.message{margin-left:16px;margin-right:16px}
   .app-area{padding:10px 16px 40px}
   .device-section{padding:24px 16px 50px}
-  :root{--dock-w:58px;--dock-gap:10px}
-  .dock-btn{width:46px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
@@ -446,7 +427,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     </div>
   </section>
 
-  <!-- ===================== APP AREA: black box + dock ===================== -->
+  <!-- ===================== APP AREA ===================== -->
   <section class="app-area" id="appArea">
     <div class="black-box" id="blackBox">
       <div class="box-top">
@@ -467,7 +448,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
               <button class="primary-button" id="inspectButton" type="submit"><span id="inspectButtonLabel">Inspect</span> <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M8 6h6v6"/></svg></button>
             </div>
           </form>
-          <p class="hint">Remote inspection needs an inspection API, which you can set under Settings in the dock. Some websites restrict automated access.</p>
+          <p class="hint">Remote inspection needs an inspection API, which you can set under Settings below the page. Some websites restrict automated access.</p>
         </div>
 
         <div class="mode-panel" id="filesPanel" data-mode-panel="files" hidden>
@@ -531,53 +512,6 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
         </div>
       </section>
     </div>
-
-    <!-- The dock — every control the app shell used to split across a titlebar and sidebar now lives here -->
-    <nav class="dock" id="dockNav" aria-label="Actions">
-      <div class="faq-view" id="faqView" aria-label="Frequently asked questions">
-        <div class="faq-head">
-          <span class="faq-title">FAQ</span>
-          <button type="button" class="faq-back" id="faqBack">Back</button>
-        </div>
-        <div class="faq-list" id="faqList"></div>
-      </div>
-      <button type="button" class="dock-btn selected" id="navUrl" data-mode="url" title="Web URL">
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.3"/><path d="M2.8 10h14.4M10 2.7c2 2 3.1 4.6 3.1 7.3s-1.1 5.3-3.1 7.3c-2-2-3.1-4.6-3.1-7.3S8 4.7 10 2.7Z"/></svg>
-        <span>URL</span>
-      </button>
-      <button type="button" class="dock-btn" id="navFiles" data-mode="files" title="Local Files">
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 5.3a1.5 1.5 0 0 1 1.5-1.5h3l1.6 1.8H15a1.5 1.5 0 0 1 1.5 1.5v6.6a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5Z"/></svg>
-        <span>Files</span>
-      </button>
-      <span class="dock-sep" aria-hidden="true"></span>
-      <button type="button" class="dock-btn" id="quickUpload" title="Upload files">
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 13V4M6.6 7.4 10 4l3.4 3.4"/><path d="M3.5 13.5v1.8A1.7 1.7 0 0 0 5.2 17h9.6a1.7 1.7 0 0 0 1.7-1.7v-1.8"/></svg>
-        <span>Upload</span>
-      </button>
-      <button type="button" class="dock-btn" id="quickClear" title="Clear workspace">
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.5 6h11M8.3 6V4.6a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1V6M6.5 6l.6 8.3A1.5 1.5 0 0 0 8.6 15.7h2.8a1.5 1.5 0 0 0 1.5-1.4L13.5 6"/></svg>
-        <span>Clear</span>
-      </button>
-      <span class="dock-sep" aria-hidden="true"></span>
-      <button type="button" class="dock-btn" id="settingsBtn" title="Settings">
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.2v2M10 15.8v2M17.8 10h-2M4.2 10h-2M15.4 4.6l-1.4 1.4M6 12.6l-1.4 1.4M15.4 15.4l-1.4-1.4M6 7.4L4.6 6"/></svg>
-        <span>Settings</span>
-      </button>
-      <button type="button" class="dock-btn" id="shortcutsBtn" title="Keyboard shortcuts">
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.3"/><path d="M7.7 7.7a2.3 2.3 0 1 1 3.4 2c-.7.4-1.1.9-1.1 1.8" stroke-linecap="round"/><circle cx="10" cy="13.9" r=".4" fill="currentColor" stroke="none"/></svg>
-        <span>Keys</span>
-      </button>
-      <button type="button" class="dock-btn" id="faqBtn" title="FAQ">
-        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 5h12M4 10h12M4 15h7"/></svg>
-        <span>FAQ</span>
-      </button>
-      <button type="button" class="dock-btn" id="themeToggle" title="Toggle theme">
-        <span>Theme</span>
-      </button>
-    </nav>
-    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true" aria-controls="dockNav" aria-label="Hide dock">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5 7.5 10 13 15.5"/></svg>
-    </button>
   </section>
 
   <footer>
@@ -585,35 +519,65 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     <p>Made for reading code, not changing it.</p>
     <p class="footer-note">SOURCE. cannot show private server-side code or get around website restrictions.</p>
   </footer>
-</div>
 
-<!-- Settings overlay -->
-<div class="overlay" id="settingsOverlay" hidden>
-  <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="Settings">
-    <div class="overlay-head"><h3>Settings</h3><button class="icon-btn" id="closeSettings" aria-label="Close settings">✕</button></div>
-    <div class="overlay-body">
-      <label for="apiUrl">INSPECTION API URL</label>
-      <div class="api-row">
-        <input class="api-input" id="apiUrl" type="url" placeholder="https://your-source-api.example.com" autocomplete="off" spellcheck="false">
-        <button class="secondary-button" id="saveApi" type="button">Save</button>
+  <!-- ===================== BOTTOM BAR: FAQ + Settings ===================== -->
+  <section class="bottom-bar" aria-label="FAQ and settings">
+    <div class="bottom-icons">
+      <button type="button" class="css-btn" id="faqBtn" aria-expanded="false" aria-controls="faqPanel"><span class="icon-faq" aria-hidden="true"></span>FAQ</button>
+      <button type="button" class="css-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel"><span class="icon-gear" aria-hidden="true"></span>Settings</button>
+    </div>
+
+    <div class="bottom-panel" id="faqPanel" hidden>
+      <div class="bottom-panel-head">Curious things, answered</div>
+      <div class="bottom-panel-body">
+        <div class="faq-list" id="faqList"></div>
       </div>
-      <p class="muted small">Saved in this browser only. Needed for URL inspection. Local files do not require it.</p>
     </div>
-  </div>
-</div>
 
-<!-- Shortcuts overlay -->
-<div class="overlay" id="shortcutsOverlay" hidden>
-  <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
-    <div class="overlay-head"><h3>Keyboard shortcuts</h3><button class="icon-btn" id="closeShortcuts" aria-label="Close shortcuts">✕</button></div>
-    <div class="overlay-body">
-      <ul class="shortcut-list">
-        <li><span>Focus search / URL field</span><kbd>/</kbd></li>
-        <li><span>Toggle theme</span><kbd>T</kbd></li>
-        <li><span>Close dialog</span><kbd>Esc</kbd></li>
-      </ul>
+    <div class="bottom-panel" id="settingsPanel" hidden>
+      <div class="bottom-panel-head">Settings</div>
+      <div class="bottom-panel-body">
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Dark theme</span>
+            <span class="setting-hint">Switch between light and dark. Shortcut: T</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="themeSwitch" aria-label="Dark theme"><span class="switch-track"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Wrap long lines</span>
+            <span class="setting-hint">Break long code lines instead of scrolling sideways</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="wrapSwitch" aria-label="Wrap long lines"><span class="switch-track"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Line numbers</span>
+            <span class="setting-hint">Show line numbers beside the code</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="linesSwitch" aria-label="Line numbers" checked><span class="switch-track"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Animated background</span>
+            <span class="setting-hint">Turn off the 3D scene if it feels heavy</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="bgSwitch" aria-label="Animated background" checked><span class="switch-track"></span></label>
+        </div>
+        <div class="setting-row setting-stack">
+          <div>
+            <span class="setting-label">Inspection API URL</span>
+            <span class="setting-hint">Saved in this browser only. Needed for URL inspection. Local files do not require it.</span>
+          </div>
+          <div class="api-row">
+            <input class="api-input" id="apiUrl" type="url" placeholder="https://your-source-api.example.com" autocomplete="off" spellcheck="false" aria-label="Inspection API URL">
+            <button class="secondary-button" id="saveApi" type="button">Save</button>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -623,13 +587,31 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
   const MAX_FILE=1024*1024, MAX_FILES=20;
   const extensions={html:'html',htm:'html',css:'css',js:'javascript',mjs:'javascript',cjs:'javascript',txt:'text'};
   const $=id=>document.getElementById(id);
-  const ICON_SUN='<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.4v2M10 15.6v2M17.6 10h-2M4.4 10h-2M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4M15.3 15.3l-1.4-1.4M6.1 6.1L4.7 4.7"/></svg><span>Light</span>';
-  const ICON_MOON='<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M16.2 11.4A6.5 6.5 0 1 1 8.6 3.8a5.1 5.1 0 0 0 7.6 7.6Z"/></svg><span>Dark</span>';
-  const state={theme:'dark',files:[],active:0,inspection:null,tab:'html',selectedResource:null,current:null,wrap:false,query:'',api:''};
+  const state={theme:'dark',files:[],active:0,inspection:null,tab:'html',selectedResource:null,current:null,wrap:false,showLines:true,bgAnimated:true,query:'',api:''};
   const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function languageFor(name){const ext=(name.split('.').pop()||'').toLowerCase();return extensions[ext]||'text';}
   function setMessage(text,type='notice'){const box=$('message');box.className=text?`message ${type}`:'message-box';box.textContent=text;}
-  function setTheme(theme){state.theme=theme;document.documentElement.dataset.theme=theme;localStorage.setItem('source-theme',theme);$('themeToggle').innerHTML=theme==='light'?ICON_SUN:ICON_MOON;}
+  function setTheme(theme){
+    state.theme=theme;
+    document.documentElement.dataset.theme=theme;
+    try{localStorage.setItem('source-theme',theme);}catch(e){}
+    $('themeSwitch').checked=theme==='dark';
+  }
+  function setWrap(on){
+    state.wrap=on;
+    $('codeScroll').classList.toggle('wrap',on);
+    $('wrapButton').classList.toggle('active',on);
+    $('wrapSwitch').checked=on;
+  }
+  function setLines(on){
+    state.showLines=on;
+    $('codeScroll').classList.toggle('no-lines',!on);
+    $('linesSwitch').checked=on;
+  }
+  function setBg(on){
+    state.bgAnimated=on;
+    $('bgSwitch').checked=on;
+  }
   function formatSize(bytes){if(bytes<1024)return bytes+' B';if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';return (bytes/(1024*1024)).toFixed(2)+' MB';}
 
   function syntax(source,lang){
@@ -650,6 +632,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     $('codeOutput').innerHTML=syntax(source,current?.language||'text');
     $('codeScroll').classList.toggle('wrap',state.wrap);
     $('wrapButton').classList.toggle('active',state.wrap);
+    $('codeScroll').classList.toggle('no-lines',!state.showLines);
     $('statusLanguage').textContent='LANG '+(current?.language||'—').toUpperCase();
     $('statusSize').textContent='SIZE '+(current?formatSize(new Blob([source]).size):'—');
     $('statusLines').textContent='LINES '+(current?lines.length:'—');
@@ -704,7 +687,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     try{parsed=new URL(target);if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password)throw new Error();}
     catch{setMessage('Enter a valid public HTTP or HTTPS URL.','error');return;}
     const api=state.api.replace(/\/+$/,'');
-    if(!api){setMessage('No inspection API is set. Add one in Settings. Local files do not need it.','error');return;}
+    if(!api){setMessage('No inspection API is set. Add one under Settings below the page. Local files do not need it.','error');return;}
     state.files=[];state.inspection=null;state.selectedResource=null;render();
     $('inspectButton').disabled=true;$('inspectButtonLabel').textContent='Inspecting…';setMessage('');
     try{
@@ -781,58 +764,66 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     $('modeUrlTab').classList.toggle('selected',mode==='url');$('modeUrlTab').setAttribute('aria-selected',mode==='url');
     $('modeFilesTab').classList.toggle('selected',mode==='files');$('modeFilesTab').setAttribute('aria-selected',mode==='files');
     $('urlPanel').hidden=mode!=='url';$('filesPanel').hidden=mode!=='files';
-    $('navUrl').classList.toggle('selected',mode==='url');$('navFiles').classList.toggle('selected',mode==='files');
   }
 
+  /* ---------------- Page controls ---------------- */
   $('hbScroll').addEventListener('click',()=>$('mainContent').scrollIntoView({behavior:'smooth'}));
-  $('themeToggle').addEventListener('click',()=>setTheme(state.theme==='light'?'dark':'light'));
   $('headerTheme').addEventListener('click',()=>setTheme(state.theme==='light'?'dark':'light'));
-  function setDockOpen(open){
-    document.body.classList.toggle('dock-closed',!open);
-    const t=$('dockToggle');
-    t.setAttribute('aria-expanded',String(open));
-    t.setAttribute('aria-label',open?'Hide dock':'Show dock');
-  }
-  $('dockToggle').addEventListener('click',()=>setDockOpen(document.body.classList.contains('dock-closed')));
-  setDockOpen(window.innerWidth>=700);
+  $('modeUrlTab').addEventListener('click',()=>setMode('url'));
+  $('modeFilesTab').addEventListener('click',()=>setMode('files'));
 
-  /* ---------------- FAQ, shown inside the sliding dock ---------------- */
+  /* ---------------- FAQ and Settings panels (below the page) ---------------- */
   const FAQ_ITEMS=[
-    {q:'What does SOURCE. do?',a:'It displays the HTML, CSS and JavaScript that make up a public webpage, as well as files you load from your own device.'},
-    {q:'Do I need to install anything?',a:'No. SOURCE. runs in your browser. There are no extensions, developer tools, or setup steps.'},
-    {q:'Why does URL inspection need an API?',a:'Browsers generally cannot read another site’s source directly. URL requests therefore go through an inspection API that you set in Settings.'},
-    {q:'Are my local files uploaded anywhere?',a:'No. Files are read in your browser and kept in memory until you clear them or close the tab.'},
-    {q:'Can SOURCE. show server-side code?',a:'No. Only what the browser receives can be shown, so server code such as PHP or database queries stays hidden.'},
-    {q:'Does SOURCE. run the page?',a:'No. It shows the source for reading and does not execute the page’s scripts.'},
-    {q:'Which file types can I load?',a:'HTML, HTM, CSS, JS, MJS, CJS and TXT. Each file can be up to 1 MiB, with 20 files at most per selection.'},
-    {q:'Can I copy or download the source?',a:'Yes. Use Copy or Download above the code viewer.'},
-    {q:'Why might a website not inspect?',a:'Some websites restrict automated access or block requests from outside their domain.'},
-    {q:'Can I hide the dock?',a:'Yes. Use the small arrow beside it to slide it out of the way, and select it again to bring it back.'}
+    {q:'Where does the code hide?',a:'Nowhere. SOURCE. reads the same code your browser already downloaded to draw the page. Nothing is behind a curtain; it was simply out of sight.'},
+    {q:'Do I need a toolbox or a wizard’s hat?',a:'Neither. There are no extensions, no developer tools, and no setup. Open the page and start reading.'},
+    {q:'Why does a URL need a helper?',a:'Browsers won’t let a page peek into another website’s code directly, so URL requests travel through an inspection API. Add yours under Settings.'},
+    {q:'Do my files go on a field trip to the cloud?',a:'No. Local files are read in your browser and stay there until you clear them or close the tab.'},
+    {q:'Can it see behind the server’s curtain?',a:'No. Only what the browser receives is visible, so server code such as PHP or database queries stays out of view.'},
+    {q:'Will it press the buttons for me?',a:'No. SOURCE. shows the code for reading and does not run the page’s scripts.'},
+    {q:'What can I bring to the party?',a:'HTML, HTM, CSS, JS, MJS, CJS and TXT files, up to 1 MiB each, with 20 files at most per selection.'},
+    {q:'Can I take the code home?',a:'Yes. Copy it or download it from the toolbar above the code viewer.'},
+    {q:'Why did a site refuse to cooperate?',a:'Some sites restrict automated access or block requests from outside their domain. SOURCE. respects that choice.'},
+    {q:'Where did the side dock go?',a:'It retired. FAQ and Settings now live at the bottom of the page, just past the inspector.'}
   ];
-  function faqAdd(item){
+  FAQ_ITEMS.forEach(item=>{
     const d=document.createElement('details');
     d.className='faq-item';
     d.innerHTML=`<summary>${escapeHTML(item.q)}</summary><p>${escapeHTML(item.a)}</p>`;
     $('faqList').appendChild(d);
-    return d;
-  }
-  FAQ_ITEMS.forEach(faqAdd);
-  function setFaqOpen(open){
-    document.body.classList.toggle('faq-open',open);
-    $('faqBtn').classList.toggle('selected',open);
-    if(open&&document.body.classList.contains('dock-closed'))setDockOpen(true);
-  }
-  $('faqBtn').addEventListener('click',()=>setFaqOpen(!document.body.classList.contains('faq-open')));
-  $('faqBack').addEventListener('click',()=>setFaqOpen(false));
-  $('modeUrlTab').addEventListener('click',()=>setMode('url'));
-  $('modeFilesTab').addEventListener('click',()=>setMode('files'));
-  $('navUrl').addEventListener('click',()=>{setMode('url');$('url').focus();});
-  $('navFiles').addEventListener('click',()=>{setMode('files');});
-  $('quickUpload').addEventListener('click',()=>{setMode('files');$('fileInput').click();});
-  $('quickClear').addEventListener('click',clear);
+  });
 
+  function togglePanel(btn,panel){
+    const open=panel.hidden;
+    panel.hidden=!open;
+    btn.setAttribute('aria-expanded',String(open));
+  }
+  $('faqBtn').addEventListener('click',()=>togglePanel($('faqBtn'),$('faqPanel')));
+  $('settingsBtn').addEventListener('click',()=>togglePanel($('settingsBtn'),$('settingsPanel')));
+
+  $('themeSwitch').addEventListener('change',e=>setTheme(e.target.checked?'dark':'light'));
+  $('wrapSwitch').addEventListener('change',e=>setWrap(e.target.checked));
+  $('linesSwitch').addEventListener('change',e=>setLines(e.target.checked));
+  $('bgSwitch').addEventListener('change',e=>setBg(e.target.checked));
+
+  $('saveApi').addEventListener('click',()=>{
+    const value=$('apiUrl').value.trim().replace(/\/+$/,'');
+    if(value){
+      try{
+        const u=new URL(value);
+        if(!['http:','https:'].includes(u.protocol))throw new Error();
+        state.api=value;
+        try{localStorage.setItem('source-api-url',value);}catch(e){}
+        setMessage('Inspection API URL saved in this browser.','notice');
+      }catch{setMessage('Enter a valid HTTP or HTTPS API URL.','error');}
+    }else{
+      state.api='';
+      try{localStorage.removeItem('source-api-url');}catch(e){}
+      setMessage('Inspection API URL cleared.','notice');
+    }
+  });
+
+  /* ---------------- Files and inspection ---------------- */
   $('urlForm').addEventListener('submit',inspectURL);
-
   $('uploadButton').addEventListener('click',()=>$('fileInput').click());
   $('fileInput').addEventListener('change',e=>{loadFiles(e.target.files);e.target.value='';});
   const dropzone=$('dropzone');
@@ -841,51 +832,27 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
   dropzone.addEventListener('drop',e=>{e.preventDefault();dropzone.classList.remove('drag');if(e.dataTransfer?.files?.length)loadFiles(e.dataTransfer.files);});
   dropzone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click();}});
 
-  $('settingsBtn').addEventListener('click',()=>{$('settingsOverlay').hidden=false;$('apiUrl').focus();});
-  $('closeSettings').addEventListener('click',()=>{$('settingsOverlay').hidden=true;});
-  $('settingsOverlay').addEventListener('click',e=>{if(e.target.id==='settingsOverlay')$('settingsOverlay').hidden=true;});
-  $('saveApi').addEventListener('click',()=>{
-    const value=$('apiUrl').value.trim().replace(/\/+$/,'');
-    if(value){
-      try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol))throw new Error();state.api=value;localStorage.setItem('source-api-url',value);setMessage('Inspection API URL saved in this browser.','notice');$('settingsOverlay').hidden=true;}
-      catch{setMessage('Enter a valid HTTP or HTTPS API URL.','error');}
-    }else{state.api='';localStorage.removeItem('source-api-url');setMessage('Inspection API URL cleared.','notice');}
-  });
-
-  $('shortcutsBtn').addEventListener('click',()=>{$('shortcutsOverlay').hidden=false;});
-  $('closeShortcuts').addEventListener('click',()=>{$('shortcutsOverlay').hidden=true;});
-  $('shortcutsOverlay').addEventListener('click',e=>{if(e.target.id==='shortcutsOverlay')$('shortcutsOverlay').hidden=true;});
+  $('clearWorkspace').addEventListener('click',clear);
+  $('copyButton').addEventListener('click',copySource);
+  $('downloadButton').addEventListener('click',downloadSource);
+  $('searchInput').addEventListener('input',e=>{state.query=e.target.value;updateSearchCount();});
+  $('wrapButton').addEventListener('click',()=>setWrap(!state.wrap));
+  document.querySelectorAll('#remoteTabs [data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;state.selectedResource=null;render();}));
 
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){$('settingsOverlay').hidden=true;$('shortcutsOverlay').hidden=true;}
+    if(e.key==='Escape'){
+      $('faqPanel').hidden=true;$('faqBtn').setAttribute('aria-expanded','false');
+      $('settingsPanel').hidden=true;$('settingsBtn').setAttribute('aria-expanded','false');
+    }
     const tag=(document.activeElement?.tagName||'').toLowerCase();
-    const typing=tag==='input'||tag==='textarea';
-    if(typing)return;
+    if(tag==='input'||tag==='textarea')return;
     if(e.key==='/'){e.preventDefault();if(!$('workspace').hidden)$('searchInput').focus();else $('url').focus();}
     else if(e.key==='t'||e.key==='T'){setTheme(state.theme==='light'?'dark':'light');}
   });
 
-  $('searchInput').addEventListener('input',e=>{state.query=e.target.value;updateSearchCount();});
-  $('wrapButton').addEventListener('click',()=>{state.wrap=!state.wrap;$('codeScroll').classList.toggle('wrap',state.wrap);$('wrapButton').classList.toggle('active',state.wrap);});
-  $('copyButton').addEventListener('click',copySource);
-  $('downloadButton').addEventListener('click',downloadSource);
-  $('clearWorkspace').addEventListener('click',clear);
-  document.querySelectorAll('#remoteTabs [data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;state.selectedResource=null;render();}));
-
   /* ---------------- WebGL background scene ---------------- */
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer,scene,camera,mouse={x:0,y:0},rot={x:0,y:0},clockStart=performance.now();
-
-  function morph(mesh,t,amp){
-    const pos=mesh.geometry.attributes.position,base=mesh.userData.base;
-    for(let i=0;i<pos.count;i++){
-      const ix=i*3,x=base[ix],y=base[ix+1],z=base[ix+2];
-      const n=Math.sin(x*0.6+t)*Math.cos(y*0.5+t*0.8)*Math.sin(z*0.7+t*0.6);
-      const s=1+n*amp;
-      pos.array[ix]=x*s;pos.array[ix+1]=y*s;pos.array[ix+2]=z*s;
-    }
-    pos.needsUpdate=true;
-  }
 
   function initScene(){
     if(typeof THREE==='undefined'){document.body.classList.add('no-webgl');return false;}
@@ -905,26 +872,20 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     return true;
   }
 
-  function renderFrame(t){
+  function renderFrame(){
     camera.position.x=rot.y;camera.position.y=-rot.x;camera.lookAt(0,0,-5);
     renderer.render(scene,camera);
   }
 
-  let raf=null;
   function animate(){
-    raf=requestAnimationFrame(animate);
-    if(document.hidden)return;
-    const t=(performance.now()-clockStart)/1000;
+    requestAnimationFrame(animate);
+    if(document.hidden||!state.bgAnimated)return;
     rot.x+=(mouse.y*0.08-rot.x)*0.02;rot.y+=(mouse.x*0.12-rot.y)*0.02;
-    renderFrame(t);
-    // Dock and toggle drift with the camera so they feel attached to the scene
-    const rs=document.documentElement.style;
-    rs.setProperty('--cam-x',(rot.y*200).toFixed(1)+'px');
-    rs.setProperty('--cam-y',(-rot.x*200).toFixed(1)+'px');
+    renderFrame();
   }
 
   if(initScene()){
-    if(reduceMotion){renderFrame(0.6);}
+    if(reduceMotion){renderFrame();}
     else{
       window.addEventListener('pointermove',e=>{mouse.x=(e.clientX/window.innerWidth-0.5)*2;mouse.y=(e.clientY/window.innerHeight-0.5)*2;});
       animate();
@@ -932,11 +893,11 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     window.addEventListener('resize',()=>{
       camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth,window.innerHeight);
-      if(reduceMotion)renderFrame(0.6);
+      if(reduceMotion)renderFrame();
     });
   }
 
-  /* ---------------- Interactive hero scene (draggable, various shapes) ---------------- */
+  /* ---------------- Interactive hero scene (draggable) ---------------- */
   (function initHero(){
     const canvas=$('heroCanvas');
     if(!canvas||typeof THREE==='undefined')return;
@@ -1068,7 +1029,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     });
   })();
 
-  /* ---------------- Loading screen: fills, then reveals the page ---------------- */
+  /* ---------------- Loading screen ---------------- */
   (function runLoader(){
     const loader=$('pageLoader'),cube=$('loaderCube'),pct=$('loaderPct');
     const duration=reduceMotion?350:2300;
@@ -1092,9 +1053,14 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
   })();
 
   // Init
-  const savedTheme=localStorage.getItem('source-theme');
+  let savedTheme=null,savedApi='';
+  try{savedTheme=localStorage.getItem('source-theme');savedApi=localStorage.getItem('source-api-url')||'';}catch(e){}
   setTheme(savedTheme==='dark'||savedTheme==='light'?savedTheme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
-  state.api=localStorage.getItem('source-api-url')||'';$('apiUrl').value=state.api;
+  state.api=savedApi;
+  $('apiUrl').value=state.api;
+  setWrap(false);
+  setLines(true);
+  setBg(true);
   render();
 })();
 </script>
