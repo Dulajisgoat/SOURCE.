@@ -9,7 +9,7 @@
 <title>SOURCE. — Web Inspector</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <script>
 (function(){
   try{
@@ -27,6 +27,7 @@
   --tok-tag:#E0A571;--tok-attr:#D9C58A;--tok-string:#93C9A0;--tok-comment:#8A7D73;--tok-value:#8FB3D9;--tok-number:#C79BD9;
   --vignette:radial-gradient(ellipse at 50% 30%,transparent 0%,rgba(8,5,3,.78) 92%);
   --bg-filter:none;--bg-opacity:1;
+  --hb-bg:#F2770F;--hb-bg-2:#FF9340;--hb-text:#1C0D04;
   --ease:cubic-bezier(.3,.1,.2,1);
   color-scheme:dark;
 }
@@ -49,27 +50,36 @@ button:disabled{opacity:.5;cursor:wait}
 .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace}
 svg{display:block}
 
-/* Background scene */
+/* Background scene (sits behind everything from the app area down) */
 #bgCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;filter:var(--bg-filter);opacity:var(--bg-opacity);transition:filter .4s var(--ease),opacity .4s var(--ease)}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--vignette)}
 body.no-webgl #bgCanvas{display:none}
 body.no-webgl{background:radial-gradient(ellipse at 30% 20%,#3a1c0c 0%,var(--bg) 60%)}
 
+/* ===================== HERO BANNER (first screen) ===================== */
+.hero-banner{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;background:linear-gradient(160deg,var(--hb-bg-2),var(--hb-bg));color:var(--hb-text);overflow:hidden}
+.hero-banner::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.22),transparent 55%);pointer-events:none}
+.hb-eyebrow{font-size:14px;letter-spacing:1px;font-weight:600;color:var(--hb-text);opacity:.82;margin:0 0 14px;text-transform:none}
+.hb-quote{margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:800;line-height:1.08;letter-spacing:-1px;font-size:clamp(34px,7.2vw,96px);max-width:1120px}
+.hb-sub{margin:22px 0 0;max-width:460px;font-size:13px;line-height:1.7;color:var(--hb-text);opacity:.78}
+.hb-scroll{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--hb-text);opacity:.8}
+.hb-scroll span{font-size:9px;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace}
+.hb-chevron{animation:hbBounce 1.6s ease-in-out infinite}
+@keyframes hbBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.hb-chevron{animation:none}}
+
 /* Page wrapper + intro */
 .page{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:26px 28px 0}
-.intro{max-width:760px;margin:0 auto;padding:10px 0 46px;text-align:center}
-.hero-stage{display:flex;justify-content:center;margin-bottom:6px}
+.intro{max-width:760px;margin:0 auto;padding:54px 0 46px;text-align:center}
+.hero-stage{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:6px}
+#heroGrip{cursor:move;user-select:none;touch-action:none}
+.hero-stage.floating{position:fixed;z-index:85;margin:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
 #heroCanvas{width:200px;height:200px;touch-action:none;cursor:grab}
 #heroCanvas:active{cursor:grabbing}
 .hero-hint{font-size:9px;letter-spacing:.6px;color:var(--text-2);margin:2px 0 22px}
-.intro h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;font-weight:650;margin:0 0 14px;color:var(--text);text-shadow:0 0 24px rgba(232,130,46,.45),0 0 50px rgba(185,80,28,.22);background-image:linear-gradient(100deg,var(--text) 32%,color-mix(in srgb,var(--accent),white 45%) 50%,var(--text) 68%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:glareSweep 5s ease-in-out infinite}
-@keyframes glareSweep{0%{background-position:160% 0}100%{background-position:-60% 0}}
-.slogan-glare{width:380px;max-width:90%;height:110px;margin:0 auto -52px;background:radial-gradient(ellipse at 50% 55%,rgba(232,130,46,.42) 0%,rgba(185,80,28,.18) 42%,transparent 72%);pointer-events:none;animation:glareBreath 4s ease-in-out infinite}
-@keyframes glareBreath{0%,100%{opacity:.65;transform:scaleX(1)}50%{opacity:1;transform:scaleX(1.08)}}
-@media(prefers-reduced-motion:reduce){.intro h1{animation:none;background-image:none;-webkit-text-fill-color:var(--text);color:var(--text)}}
-.intro>p{font-size:12.5px;line-height:1.75;max-width:520px;margin:0 auto;color:var(--text-2);text-shadow:0 0 14px rgba(232,130,46,.25);background-image:linear-gradient(100deg,var(--text-2) 30%,color-mix(in srgb,var(--accent),white 45%) 50%,var(--text-2) 70%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:glareSweep 6s ease-in-out infinite;animation-delay:.6s}
-@media(prefers-reduced-motion:reduce){.intro>p{animation:none;background-image:none;-webkit-text-fill-color:var(--text-2);color:var(--text-2)}}
-.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:880px;margin:36px auto 0;text-align:left}
+.intro h2.title{font-size:clamp(24px,3.6vw,34px);letter-spacing:-1px;font-weight:650;margin:0 0 14px;color:var(--text)}
+.intro>p{font-size:12.5px;line-height:1.75;max-width:520px;margin:0 auto;color:var(--text-2)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:880px;margin:36px auto 0;text-align:left}
 .step{position:relative;background:var(--panel-solid);border:1px solid var(--border);border-radius:13px;padding:18px 18px 20px}
 .step-num{position:absolute;top:16px;right:17px;font-size:10px;color:var(--text-2)}
 .step-anim{width:56px;height:56px;border-radius:12px;background:var(--elevated);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;color:var(--accent);overflow:hidden;margin-bottom:14px}
@@ -85,89 +95,206 @@ body.no-webgl{background:radial-gradient(ellipse at 30% 20%,#3a1c0c 0%,var(--bg)
 .anim-drop .square{position:absolute;width:11px;height:11px;border-radius:3px;background:var(--accent);animation:dropFall 2.2s ease-in infinite}
 .anim-drop .tray{position:absolute;bottom:13px;width:26px;height:2px;border-radius:1px;background:var(--border)}
 @keyframes dropFall{0%{transform:translateY(-16px);opacity:0}30%{opacity:1}65%{transform:translateY(6px);opacity:1}85%{opacity:1}100%{transform:translateY(6px);opacity:0}}
-.anim-device .state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.anim-device .blocked{animation:crossA 3.2s ease-in-out infinite}
-.anim-device .unlocked{animation:crossB 3.2s ease-in-out infinite}
-@keyframes crossA{0%,35%{opacity:1}45%,100%{opacity:0}}
-@keyframes crossB{0%,35%{opacity:0}45%,90%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
-/* App shell: floating translucent window over the scene */
-.app-shell{position:relative;border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow);background:var(--panel);overflow:hidden;display:flex;flex-direction:column;margin:0 0 40px;min-height:600px}
+/* ===================== ON YOUR DEVICE section ===================== */
+.device-section{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:30px 28px 70px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.device-text .eyebrow{font-size:9px;letter-spacing:1.4px;color:var(--text-2);font-family:'JetBrains Mono',monospace}
+.device-text h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.8px;margin:10px 0 12px;font-weight:650;color:var(--text)}
+.device-text p{font-size:12.5px;line-height:1.75;color:var(--text-2);max-width:420px;margin:0}
+.device-art{display:flex;align-items:flex-end;justify-content:center;gap:28px;position:relative}
+.device{background:#2A1E17;border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);padding:10px;position:relative}
+.device .screen{background:#3A2A20;border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.device.phone{width:150px}
+.device.phone .screen{height:300px}
+.device.phone::before{content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);width:34px;height:5px;border-radius:3px;background:var(--border);z-index:1}
+.device.tablet{width:230px;margin-bottom:-18px}
+.device.tablet .screen{height:170px}
+.device.tablet::before{content:"";position:absolute;top:50%;right:8px;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--border)}
+.screen-bar{height:9px;background:var(--elevated);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:4px;padding:0 7px;flex:0 0 auto}
+.screen-bar span{width:3.5px;height:3.5px;border-radius:50%;background:var(--accent);opacity:.7}
+.screen-lines{flex:1;padding:10px 9px;display:flex;flex-direction:column;gap:6px}
+.screen-lines i{display:block;height:4px;border-radius:2px;background:var(--tok-tag);opacity:.85}
+.screen-lines i:nth-child(1){width:55%;background:var(--tok-tag)}
+.screen-lines i:nth-child(2){width:80%;background:var(--tok-attr)}
+.screen-lines i:nth-child(3){width:40%;background:var(--tok-string)}
+.screen-lines i:nth-child(4){width:68%;background:var(--tok-value)}
+.screen-lines i:nth-child(5){width:30%;background:var(--tok-number)}
+.screen-lines i:nth-child(6){width:72%;background:var(--tok-attr)}
+@media(max-width:900px){.device-section{grid-template-columns:1fr;text-align:center}.device-text p{margin:0 auto}.device-art{margin-top:10px}}
 
-/* Titlebar */
-.titlebar{height:46px;flex:0 0 46px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--border)}
-.traffic-lights{display:flex;gap:7px}
-.tl{width:11px;height:11px;border-radius:50%;display:inline-block}
-.tl.red{background:#E8604F}.tl.yellow{background:#E8A23D}.tl.green{background:#6FAE7A}
-.titlebar-brand{display:flex;align-items:baseline;gap:9px;font-weight:700;font-size:13px;letter-spacing:-.2px}
-.titlebar-brand .dot{color:var(--accent)}
-.titlebar-brand .descriptor{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.3px;color:var(--text-2);font-weight:500}
-.titlebar-actions{margin-left:auto;display:flex;align-items:center;gap:2px}
-.icon-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:7px;color:var(--text-2);transition:background .15s var(--ease),color .15s var(--ease)}
-.icon-btn:hover{background:var(--elevated);color:var(--text)}
+/* ===================== APP AREA: black box + dock ===================== */
+.app-area{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:10px 28px 54px;display:flex;flex-direction:column;align-items:center}
+.black-box{width:100%;max-width:860px;background:#3A2A20;border:1px solid rgba(255,255,255,.08);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;min-height:0;display:flex;flex-direction:column;color:var(--text)}
+html[data-theme="light"] .black-box{background:#3A2A20}
+.box-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.box-brand{font-weight:700;font-size:13px;letter-spacing:-.2px;color:#F3E9DE}
+.box-brand .dot{color:var(--accent)}
+.box-status{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.8px;color:#8C8075}
 
-/* Layout: sidebar + main */
-.main-layout{flex:1;display:flex;min-height:0}
-.sidebar-backdrop{display:none}
-.sidebar{width:230px;flex:0 0 230px;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:margin-left .2s var(--ease)}
-.sidebar.closed{margin-left:-230px}
-.sidebar-scroll{flex:1;overflow:auto;padding:14px 10px}
-.sidebar-section{margin-bottom:18px}
-.sidebar-label{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.2px;color:var(--text-2);padding:0 8px 8px}
-.sidebar-item{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;font-size:12px;color:var(--text);text-align:left;transition:background .15s var(--ease)}
-.sidebar-item:hover{background:var(--elevated)}
-.sidebar-item.selected{background:var(--elevated);box-shadow:inset 2px 0 0 var(--accent)}
-.sidebar-item svg{flex-shrink:0;color:var(--text-2)}
-.sidebar-empty{padding:4px 8px;font-size:10.5px;color:var(--text-2);line-height:1.6;margin:0}
-.recent-item{width:100%;display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-size:11px;text-align:left}
-.recent-item:not(.static):hover{background:var(--elevated)}
-.recent-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--accent)}
-.recent-dot.files{background:var(--text-2)}
-.recent-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
-.recent-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-2);flex-shrink:0}
-.sidebar-foot-link{font-size:10px;color:var(--text-2);padding:4px 8px}
-.sidebar-foot-link:hover{color:var(--text)}
-.explorer-tabs{display:flex;flex-direction:column;margin-bottom:4px}
-.explorer-tabs button{display:flex;justify-content:space-between;padding:7px 9px;font-size:11.5px;color:var(--text-2);text-align:left;border-radius:7px}
-.explorer-tabs button.selected{color:var(--text);background:var(--elevated)}
-.explorer-tabs small{font-family:'JetBrains Mono',monospace;color:var(--text-2)}
-.explorer-list{display:flex;flex-direction:column}
-.explorer-item{width:100%;display:flex;align-items:center;gap:8px;padding:7px 9px;font-size:11px;color:var(--text);text-align:left;border-radius:7px}
-.explorer-item:hover{background:var(--elevated)}
-.explorer-item.selected{background:var(--elevated);box-shadow:inset 2px 0 0 var(--accent)}
-.res-flag{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--good);margin-left:auto;white-space:nowrap}
-.res-flag.fail{color:var(--bad)}
-.sidebar-foot{border-top:1px solid var(--border);padding:10px}
-
-/* Main pane */
-.main-pane{flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto}
 .inspect-panel{padding:22px 24px 14px;max-width:640px}
-.mode-tabs{display:inline-flex;padding:3px;background:var(--elevated);border:1px solid var(--border);border-radius:9px;margin-bottom:14px}
-.mode-tab{padding:6px 13px;font-size:11.5px;font-weight:500;color:var(--text-2);border-radius:7px;transition:background .15s var(--ease),color .15s var(--ease)}
-.mode-tab.selected{background:var(--panel-solid);color:var(--text)}
+.mode-tabs{display:inline-flex;padding:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:9px;margin-bottom:14px}
+.mode-tab{padding:6px 13px;font-size:11.5px;font-weight:500;color:#9C9188;border-radius:7px;transition:background .15s var(--ease),color .15s var(--ease)}
+.mode-tab.selected{background:rgba(255,255,255,.12);color:#F3E9DE}
 .mode-panel{animation:fade-in .18s var(--ease)}
 @keyframes fade-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .url-row{display:flex;gap:8px}
-.url-row input{flex:1;min-width:0;height:40px;border:1px solid var(--border);border-radius:9px;background:var(--panel-solid);color:var(--text);padding:0 13px;outline:none;font-size:12.5px;transition:border-color .15s var(--ease)}
+.url-row input{flex:1;min-width:0;height:40px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.04);color:#F3E9DE;padding:0 13px;outline:none;font-size:12.5px;transition:border-color .15s var(--ease)}
 .url-row input:focus{border-color:var(--accent)}
 .primary-button{height:40px;padding:0 16px;border-radius:9px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap;transition:filter .15s var(--ease),transform .1s var(--ease)}
 .primary-button:hover:not(:disabled){filter:brightness(1.08)}
 .primary-button:active:not(:disabled){transform:scale(.98)}
-.hint,.muted{color:var(--text-2);font-size:11px;line-height:1.6}
+.hint,.muted{color:#8C8075;font-size:11px;line-height:1.6}
 .hint{margin:9px 2px 0}
 
-.dropzone{border:1px dashed var(--border);border-radius:11px;padding:22px 18px;text-align:center;background:var(--elevated);transition:border-color .15s var(--ease),background .15s var(--ease)}
+.dropzone{border:1px dashed rgba(255,255,255,.14);border-radius:11px;padding:22px 18px;text-align:center;background:rgba(255,255,255,.03);transition:border-color .15s var(--ease),background .15s var(--ease)}
 .dropzone.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent),transparent 88%)}
-.dropzone-icon{color:var(--text-2);margin-bottom:8px;display:flex;justify-content:center}
-.dropzone p{margin:2px 0}
+.dropzone-icon{color:#8C8075;margin-bottom:8px;display:flex;justify-content:center}
+.dropzone p{margin:2px 0;color:#F3E9DE}
 .dropzone strong{font-size:12.5px;font-weight:600}
 .link-button{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
-.supported{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.4px;color:var(--text-2);margin-top:9px!important}
+.supported{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.4px;color:#8C8075;margin-top:9px!important}
 
 .message-box:empty{display:none}
-.message{margin:12px 24px 0;padding:10px 13px;border:1px solid var(--border);border-radius:9px;font-size:11px;line-height:1.6;background:var(--elevated)}
+.message{margin:12px 24px 0;padding:10px 13px;border:1px solid rgba(255,255,255,.1);border-radius:9px;font-size:11px;line-height:1.6;background:rgba(255,255,255,.04);color:#F3E9DE}
 .message.error{color:var(--bad);border-color:color-mix(in srgb,var(--bad),transparent 55%)}
 .message.notice{color:var(--good)}
+.copy-pill{position:fixed;left:50%;bottom:28px;z-index:95;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#000;color:#E8822E;border:1px solid rgba(232,130,46,.35);border-radius:999px;padding:10px 20px;font:600 12px 'Inter',-apple-system,sans-serif;letter-spacing:.2px;white-space:nowrap;box-shadow:var(--shadow);cursor:pointer;transition:opacity .25s var(--ease),transform .25s var(--ease),color .15s var(--ease)}
+.copy-pill.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.copy-pill{display:inline-flex;align-items:center;gap:8px}
+.copy-pill svg{flex-shrink:0}
+
+/* Site header: brand pill (top left) and light/dark icon (top right). Dark mode uses black chips; light mode is the inverse. */
+:root{--chip-bg:#000;--chip-fg:#fff;--chip-border:rgba(255,255,255,.2);--chip-dot:#fff}
+html[data-theme="light"]{--chip-bg:#fff;--chip-fg:#000;--chip-border:rgba(0,0,0,.12);--chip-dot:#000}
+.site-header{position:fixed;top:14px;left:18px;right:18px;z-index:75;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.site-header>*{pointer-events:auto}
+.brand-pill{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 10px 0 20px;border-radius:999px;background:var(--chip-bg);border:1px solid var(--chip-border);box-shadow:0 8px 24px rgba(0,0,0,.18);color:#E8822E;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.brand-logo{height:32px;width:auto;border-radius:9px;display:block}
+.brand-dot{color:var(--chip-dot)}
+.theme-btn{position:relative;width:46px;height:46px;border-radius:999px;background:var(--chip-bg);border:1px solid var(--chip-border);box-shadow:0 8px 24px rgba(0,0,0,.18);color:var(--chip-fg);display:flex;align-items:center;justify-content:center;transition:transform .25s var(--ease)}
+.theme-btn:hover{transform:rotate(14deg)}
+.theme-btn .ico-moon{display:none}
+html[data-theme="light"] .theme-btn .ico-moon{display:block}
+html[data-theme="light"] .theme-btn .ico-sun{display:none}
+.copy-pill:hover{color:#FF9340}
+
+/* Empty state */
+.empty-state{margin:10px 24px 24px;padding:30px 0;border-top:1px solid rgba(255,255,255,.08)}
+.empty-mark{font-family:'JetBrains Mono',monospace;font-size:20px;color:#8C8075}
+.empty-state h2{font-size:16px;font-weight:600;letter-spacing:-.3px;margin:13px 0 6px;color:#F3E9DE}
+.empty-state p{font-size:11.5px;color:#8C8075;margin:0}
+.empty-rule{height:1px;background:rgba(255,255,255,.08);margin:20px 0 14px}
+.empty-facts{display:flex;gap:18px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.5px;color:#8C8075}
+
+/* Workspace (lives inside the black box) */
+.workspace{display:flex;flex-direction:column;flex:1;min-height:0}
+.workspace-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.workspace-head .eyebrow{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;color:#8C8075}
+.workspace-head h2{font-size:16.5px;letter-spacing:-.3px;margin:6px 0 4px;font-weight:600;color:#F3E9DE}
+.result-url{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#8C8075;overflow-wrap:anywhere;margin:0}
+.workspace-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.status{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.6px;padding:6px 9px;border:1px solid rgba(255,255,255,.12);border-radius:6px;white-space:nowrap}
+.status.ok{color:var(--good);border-color:color-mix(in srgb,var(--good),transparent 55%)}
+.status.partial{color:var(--bad);border-color:color-mix(in srgb,var(--bad),transparent 55%)}
+.text-button{font-size:10.5px;color:#8C8075;padding:6px 4px;border-radius:5px}
+.text-button:hover{color:#F3E9DE}
+
+.meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid rgba(255,255,255,.08)}
+.meta-item{padding:11px 16px;border-right:1px solid rgba(255,255,255,.08);min-width:0}
+.meta-item:last-child{border-right:0}
+.meta-item span{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:#8C8075;letter-spacing:.5px}
+.meta-item p{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:7px 0 0;color:#F3E9DE}
+
+.resource-row{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.explorer-tabs{display:flex;gap:4px}
+.explorer-tabs button{display:flex;gap:6px;padding:6px 10px;font-size:11px;color:#9C9188;text-align:left;border-radius:7px;background:rgba(255,255,255,.04)}
+.explorer-tabs button.selected{color:#F3E9DE;background:rgba(255,255,255,.12)}
+.explorer-tabs small{font-family:'JetBrains Mono',monospace;color:#8C8075}
+.explorer-chips{display:flex;flex-wrap:wrap;gap:6px}
+.explorer-chip{display:flex;align-items:center;gap:7px;padding:6px 10px;font-size:10.5px;color:#F3E9DE;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.explorer-chip:hover{border-color:rgba(255,255,255,.2)}
+.explorer-chip.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent),transparent 88%)}
+.res-flag{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--good)}
+.res-flag.fail{color:var(--bad)}
+
+.code-panel{flex:1;min-width:0;display:flex;flex-direction:column}
+.file-tab-strip{display:flex;overflow-x:auto;gap:4px;padding:8px 10px 0;border-bottom:1px solid transparent}
+.file-tab-strip[hidden]{display:none}
+.file-tab{padding:6px 11px;font-size:10.5px;color:#9C9188;border-radius:7px 7px 0 0;white-space:nowrap;border:1px solid transparent}
+.file-tab.selected{color:#F3E9DE;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);border-bottom-color:transparent}
+.code-toolbar{min-height:44px;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+.file-label{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;min-width:0;overflow:hidden;color:#F3E9DE}
+.file-label #fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-label small{padding-left:8px;border-left:1px solid rgba(255,255,255,.12);font-size:9px;color:#8C8075;flex-shrink:0}
+.file-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.code-actions{display:flex;align-items:center;gap:7px}
+.searchbox{height:27px;border:1px solid rgba(255,255,255,.12);border-radius:7px;display:flex;align-items:center;padding:0 8px;gap:6px;color:#8C8075}
+.searchbox input{width:105px;border:0;background:transparent;color:#F3E9DE;outline:none;font-size:11px}
+.searchbox small{font-family:'JetBrains Mono',monospace;font-size:9px;white-space:nowrap}
+.tool-button{height:27px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.12);font-size:10.5px;color:#9C9188;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tool-button:hover{color:#F3E9DE;border-color:#9C9188}
+.tool-button.active{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+
+.code-scroll{display:flex;overflow:auto;max-height:320px;background:#2A1E17;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;tab-size:2}
+.code-scroll pre{margin:0;padding:16px 0;white-space:pre;min-height:100%}
+.line-numbers{position:sticky;left:0;flex:0 0 44px;text-align:right;padding-right:12px!important;color:#8C7B6E;background:#2A1E17;border-right:1px solid rgba(255,255,255,.08);user-select:none}
+.code-content{padding-left:16px!important;padding-right:22px!important;min-width:max-content;color:#F3E9DE}
+.code-scroll.wrap .code-content{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1}
+.code-scroll.wrap .line-numbers{flex-basis:34px}
+mark{background:color-mix(in srgb,var(--accent),transparent 65%);color:inherit;border-radius:2px}
+.tok-tag{color:var(--tok-tag)}.tok-attr{color:var(--tok-attr)}.tok-string{color:var(--tok-string)}
+.tok-comment{color:var(--tok-comment);font-style:italic}.tok-value{color:var(--tok-value)}.tok-number{color:var(--tok-number)}
+
+.status-bar{display:flex;gap:16px;padding:7px 14px;border-top:1px solid rgba(255,255,255,.08);font-family:'JetBrains Mono',monospace;font-size:9px;color:#8C8075;flex-wrap:wrap}
+
+/* Dock — a side panel on the right edge that slides in and out */
+:root{--dock-w:70px;--dock-gap:18px}
+.dock{position:fixed;top:50%;right:var(--dock-gap);z-index:80;width:var(--dock-w);max-height:calc(100vh - 36px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:20px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);backdrop-filter:blur(10px);transform:translateY(-50%);transition:transform .35s var(--ease),width .35s var(--ease)}
+.faq-view{display:none;width:100%;flex-direction:column;gap:8px;text-align:left;color:var(--text)}
+body.faq-open .faq-view{display:flex}
+body.faq-open .dock>:not(.faq-view){display:none}
+body.faq-open .dock{width:min(300px,calc(100vw - 40px));align-items:stretch;padding:12px}
+body.faq-open:not(.dock-closed) .dock-toggle{right:calc(var(--dock-gap) + min(300px,calc(100vw - 40px)) + 10px)}
+.faq-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px}
+.faq-title{font-size:12px;font-weight:600;letter-spacing:-.2px}
+.faq-back{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:var(--elevated);color:var(--text);font-size:11px;font-weight:500}
+.faq-back:hover{border-color:var(--text-2)}
+.faq-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto;padding-right:2px}
+.faq-item{border:1px solid var(--border);border-radius:10px;background:var(--panel-solid)}
+.faq-item summary{cursor:pointer;padding:9px 11px;font-size:11.5px;font-weight:500;color:var(--text);list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";float:right;color:var(--text-2)}
+.faq-item[open] summary::after{content:"\2013"}
+.faq-item p{margin:0;padding:0 11px 10px;font-size:11px;line-height:1.65;color:var(--text-2)}
+/* Dock: black panel with white text */
+.dock{background:#000;border-color:rgba(255,255,255,.12);color:#fff}
+.dock .dock-btn{color:#fff}
+.dock .dock-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.dock .dock-btn.selected{background:var(--accent);color:#fff}
+.dock .dock-sep{background:rgba(255,255,255,.18)}
+.dock .faq-title,.dock .faq-item summary,.dock .faq-item p,.dock .faq-item summary::after{color:#fff}
+.dock .faq-back{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#fff}
+.dock .faq-back:hover{border-color:#fff}
+.dock .faq-item{background:#111;border-color:rgba(255,255,255,.14)}
+body.dock-closed .dock{transform:translateY(-50%) translateX(calc(100% + var(--dock-gap) + 20px));pointer-events:none}
+.dock-toggle{position:fixed;top:50%;right:calc(var(--dock-gap) + var(--dock-w) + 10px);z-index:81;width:28px;height:56px;border-radius:12px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text);display:flex;align-items:center;justify-content:center;transform:translateY(-50%);transition:right .35s var(--ease),background .15s var(--ease)}
+.dock-toggle:hover{background:var(--elevated)}
+.dock-toggle svg{transition:transform .35s var(--ease)}
+body.dock-closed .dock-toggle{right:10px}
+body.dock-closed .dock-toggle svg{transform:rotate(180deg)}
+.dock-btn{display:flex;flex-direction:column;align-items:center;gap:4px;width:54px;padding:7px 2px 6px;border-radius:13px;color:var(--text-2);transition:background .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
+.dock-btn svg{margin:0 auto}
+.dock-btn span{font-size:8.5px;letter-spacing:.2px;white-space:nowrap}
+.dock-btn:hover{background:var(--elevated);color:var(--text);transform:translateY(-2px)}
+.dock-btn.selected{background:var(--accent);color:var(--accent-ink)}
+.dock-sep{width:24px;height:1px;align-self:center;margin:4px 0;background:var(--border)}
+
+footer{position:relative;z-index:2;max-width:1280px;margin:0 auto;border-top:1px solid var(--border);padding:16px 28px 30px;display:flex;align-items:center;gap:16px;color:var(--text-2);font-family:'JetBrains Mono',monospace;font-size:9.5px}
+footer strong{color:var(--text);font-weight:600}
+footer .dot{color:var(--accent)}
+footer p{margin:0}
+.footer-note{margin-left:auto;text-align:right;max-width:280px;line-height:1.6}
 
 /* Overlays */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:90;animation:fade-in .15s var(--ease)}
@@ -187,97 +314,30 @@ body.no-webgl{background:radial-gradient(ellipse at 30% 20%,#3a1c0c 0%,var(--bg)
 .shortcut-list li{display:flex;justify-content:space-between;align-items:center;font-size:12px}
 kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;background:var(--elevated);border:1px solid var(--border);border-radius:5px;padding:2px 6px}
 
-/* Empty state */
-.empty-state{margin:10px 24px 24px;padding:30px 0;border-top:1px solid var(--border)}
-.empty-mark{font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--text-2)}
-.empty-state h2{font-size:16px;font-weight:600;letter-spacing:-.3px;margin:13px 0 6px}
-.empty-state p{font-size:11.5px;color:var(--text-2);margin:0}
-.empty-rule{height:1px;background:var(--border);margin:20px 0 14px}
-.empty-facts{display:flex;gap:18px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.5px;color:var(--text-2)}
-
-/* Workspace */
-.workspace{margin:10px 24px 24px;border:1px solid var(--border);border-radius:12px;background:var(--panel-solid);overflow:hidden;display:flex;flex-direction:column}
-.workspace-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid var(--border)}
-.workspace-head .eyebrow{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--text-2)}
-.workspace-head h2{font-size:16.5px;letter-spacing:-.3px;margin:6px 0 4px;font-weight:600}
-.result-url{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text-2);overflow-wrap:anywhere;margin:0}
-.workspace-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.status{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.6px;padding:6px 9px;border:1px solid var(--border);border-radius:6px;white-space:nowrap}
-.status.ok{color:var(--good);border-color:color-mix(in srgb,var(--good),transparent 55%)}
-.status.partial{color:var(--bad);border-color:color-mix(in srgb,var(--bad),transparent 55%)}
-.text-button{font-size:10.5px;color:var(--text-2);padding:6px 4px;border-radius:5px}
-.text-button:hover{color:var(--text)}
-
-.meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--border)}
-.meta-item{padding:11px 16px;border-right:1px solid var(--border);min-width:0}
-.meta-item:last-child{border-right:0}
-.meta-item span{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--text-2);letter-spacing:.5px}
-.meta-item p{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:7px 0 0}
-
-.code-panel{flex:1;min-width:0;display:flex;flex-direction:column}
-.file-tab-strip{display:flex;overflow-x:auto;gap:4px;padding:8px 10px 0;border-bottom:1px solid transparent}
-.file-tab-strip[hidden]{display:none}
-.file-tab{padding:6px 11px;font-size:10.5px;color:var(--text-2);border-radius:7px 7px 0 0;white-space:nowrap;border:1px solid transparent}
-.file-tab.selected{color:var(--text);background:var(--elevated);border-color:var(--border);border-bottom-color:var(--elevated)}
-.code-toolbar{min-height:44px;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);flex-wrap:wrap}
-.file-label{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;min-width:0;overflow:hidden}
-.file-label #fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.file-label small{padding-left:8px;border-left:1px solid var(--border);font-size:9px;color:var(--text-2);flex-shrink:0}
-.file-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
-.code-actions{display:flex;align-items:center;gap:7px}
-.searchbox{height:27px;border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;padding:0 8px;gap:6px;color:var(--text-2)}
-.searchbox input{width:105px;border:0;background:transparent;color:var(--text);outline:none;font-size:11px}
-.searchbox small{font-family:'JetBrains Mono',monospace;font-size:9px;white-space:nowrap}
-.tool-button{height:27px;padding:0 10px;border-radius:7px;border:1px solid var(--border);font-size:10.5px;color:var(--text-2);white-space:nowrap;display:flex;align-items:center;gap:6px}
-.tool-button:hover{color:var(--text);border-color:var(--text-2)}
-.tool-button.active{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
-
-.code-scroll{display:flex;overflow:auto;max-height:540px;background:var(--code-bg);font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;tab-size:2}
-.code-scroll pre{margin:0;padding:16px 0;white-space:pre;min-height:100%}
-.line-numbers{position:sticky;left:0;flex:0 0 44px;text-align:right;padding-right:12px!important;color:var(--text-2);background:var(--code-bg);border-right:1px solid var(--border);user-select:none}
-.code-content{padding-left:16px!important;padding-right:22px!important;min-width:max-content;color:var(--text)}
-.code-scroll.wrap .code-content{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1}
-.code-scroll.wrap .line-numbers{flex-basis:34px}
-mark{background:color-mix(in srgb,var(--accent),transparent 65%);color:inherit;border-radius:2px}
-.tok-tag{color:var(--tok-tag)}.tok-attr{color:var(--tok-attr)}.tok-string{color:var(--tok-string)}
-.tok-comment{color:var(--tok-comment);font-style:italic}.tok-value{color:var(--tok-value)}.tok-number{color:var(--tok-number)}
-
-.status-bar{display:flex;gap:16px;padding:7px 14px;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-2);flex-wrap:wrap}
-
-footer{border-top:1px solid var(--border);padding:16px 24px 20px;display:flex;align-items:center;gap:16px;color:var(--text-2);font-family:'JetBrains Mono',monospace;font-size:9.5px}
-footer strong{color:var(--text);font-weight:600}
-footer .dot{color:var(--accent)}
-footer p{margin:0}
-.footer-note{margin-left:auto;text-align:right;max-width:280px;line-height:1.6}
-
 @media(max-width:900px){
-  .page{padding:0}
-  .intro{padding:30px 20px 34px}
-  .steps{grid-template-columns:1fr;max-width:420px}
-  .app-shell{margin:0;border-radius:0;min-height:100vh}
-  .sidebar{position:fixed;top:46px;bottom:0;left:0;width:260px;z-index:60;background:var(--panel-solid);transform:translateX(0);transition:transform .22s var(--ease);box-shadow:var(--shadow)}
-  .sidebar.closed{margin-left:0;transform:translateX(-100%)}
-  .sidebar-backdrop.show{display:block;position:fixed;inset:46px 0 0 0;background:rgba(0,0,0,.4);z-index:55}
+  .page{padding:0 16px}
   .meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .meta-item:nth-child(2){border-right:0}
-  .meta-item:nth-child(-n+2){border-bottom:1px solid var(--border)}
+  .meta-item:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.08)}
   .code-toolbar{align-items:stretch}
   .code-actions{width:100%;flex-wrap:wrap}
   .searchbox{flex:1}
   .searchbox input{width:100%;min-width:60px}
+  .steps{grid-template-columns:1fr;max-width:420px}
   footer{flex-wrap:wrap;gap:8px 14px}
   .footer-note{margin-left:0;text-align:left;max-width:none;width:100%}
 }
 @media(max-width:480px){
-  .titlebar{gap:8px}
-  .titlebar-brand .descriptor{display:none}
   .url-row{flex-direction:column}
   .primary-button{width:100%;justify-content:center}
   .workspace-head{flex-direction:column}
   .workspace-head-actions{align-self:flex-end}
   .inspect-panel{padding:18px 16px 10px}
-  .empty-state,.workspace,.message{margin-left:16px;margin-right:16px}
-  footer{padding:16px 16px 20px}
+  .empty-state,.message{margin-left:16px;margin-right:16px}
+  .app-area{padding:10px 16px 40px}
+  .device-section{padding:24px 16px 50px}
+  :root{--dock-w:58px;--dock-gap:10px}
+  .dock-btn{width:46px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
@@ -285,67 +345,76 @@ footer p{margin:0}
 <body>
 <canvas id="bgCanvas" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
+<button type="button" class="copy-pill" id="copyPill" aria-label="Copied to Clipboard. Go to the copied source.">Copied to Clipboard <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5 8.2 14 15.5 6.5"/></svg></button>
 
-<div class="page">
-  <section class="intro" id="intro">
-    <div class="hero-stage"><canvas id="heroCanvas" tabindex="0" aria-label="Interactive 3D shapes — drag or use arrow keys to rotate"></canvas></div>
-    <p class="hero-hint mono">DRAG TO ROTATE</p>
-    <div class="slogan-glare" aria-hidden="true"></div>
-    <h1>Don’t just inspect. Understand the code.</h1>
-    <p>SOURCE. opens the HTML, CSS and JavaScript behind any public webpage — or your own local files — right in the browser. Paste a link, or drop in files. No extensions, no dev tools, no setup. Built for developers, students and the curious who want to see how the web is really made.</p>
-    <div class="steps">
-      <div class="step"><span class="step-num mono">01</span><div class="step-anim anim-url"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="7.3"/><path d="M2.8 10h14.4M10 2.7c2 2 3.1 4.6 3.1 7.3s-1.1 5.3-3.1 7.3c-2-2-3.1-4.6-3.1-7.3S8 4.7 10 2.7Z"/></svg><span class="dot"></span></div><h3>Paste a URL</h3><p>Enter any public webpage address and SOURCE. pulls its live markup, stylesheets and scripts through your connected inspection API.</p></div>
-      <div class="step"><span class="step-num mono">02</span><div class="step-anim anim-code"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div><h3>Read the source</h3><p>Every file opens in a fast, syntax-highlighted viewer with search, line numbers and one-click copy or download.</p></div>
-      <div class="step"><span class="step-num mono">03</span><div class="step-anim anim-drop"><span class="tray"></span><span class="square"></span></div><h3>Or drop local files</h3><p>Working offline or auditing your own project? Drag HTML, CSS or JavaScript files in directly — nothing ever leaves your browser.</p></div>
-      <div class="step"><span class="step-num mono">04</span><div class="step-anim anim-device"><span class="state blocked"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="7.3"/><path d="M4.8 4.8l10.4 10.4"/></svg></span><span class="state unlocked"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 10s2.8-5.2 8-5.2S18 10 18 10s-2.8 5.2-8 5.2S2 10 2 10Z"/><circle cx="10" cy="10" r="2.1"/></svg></span></div><h3>No "View Source" on your device? That's fine.</h3><p>Phones, tablets, Chromebooks and locked-down browsers often hide View Source entirely. SOURCE. works the same everywhere you can open a browser tab.</p></div>
+<header class="site-header">
+  <a class="brand-pill" href="#" aria-label="SOURCE. home">
+    <span class="brand-word">SOURCE<span class="brand-dot">.</span></span>
+    <img class="brand-logo" src="SOURCE.png" alt="SOURCE. logo" onerror="this.remove()">
+  </a>
+  <button type="button" class="theme-btn" id="headerTheme" aria-label="Switch between light and dark mode" title="Switch theme">
+    <svg class="ico-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2.4v1.9M10 15.7v1.9M17.6 10h-1.9M4.3 10H2.4M15.2 4.8l-1.3 1.3M6.1 13.9l-1.3 1.3M15.2 15.2l-1.3-1.3M6.1 6.1 4.8 4.8"/></svg>
+    <svg class="ico-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M16.3 11.6A6.6 6.6 0 0 1 8.4 3.7a6.6 6.6 0 1 0 7.9 7.9Z"/></svg>
+  </button>
+</header>
+
+<!-- ===================== HERO BANNER ===================== -->
+<section class="hero-banner" id="heroBanner">
+  <p class="hb-eyebrow mono">STOP ASKING</p>
+  <h1 class="hb-quote">“How to inspect<br>the code?”</h1>
+  <p class="hb-sub">SOURCE. shows the HTML, CSS and JavaScript behind any public webpage, or behind your own files, directly in the browser.</p>
+  <button class="hb-scroll" id="hbScroll" aria-label="Scroll down">
+    <span>SCROLL</span>
+    <svg class="hb-chevron" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 10 13l6-5.5"/></svg>
+  </button>
+</section>
+
+<div class="page" id="mainContent">
+  <!-- ===================== ON YOUR DEVICE ===================== -->
+  <section class="device-section" id="deviceSection">
+    <div class="device-text">
+      <span class="eyebrow mono">ANYWHERE</span>
+      <h2>On your device.</h2>
+      <p>Phones, tablets, Chromebooks, and managed browsers often hide “View Source.” SOURCE. works the same on any device with a browser.</p>
+    </div>
+    <div class="device-art" aria-hidden="true">
+      <div class="device tablet">
+        <div class="screen">
+          <div class="screen-bar"><span></span><span></span><span></span></div>
+          <div class="screen-lines"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="device phone">
+        <div class="screen">
+          <div class="screen-bar"><span></span><span></span><span></span></div>
+          <div class="screen-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <div class="app-shell">
-  <header class="titlebar">
-    <div class="traffic-lights" aria-hidden="true"><span class="tl red"></span><span class="tl yellow"></span><span class="tl green"></span></div>
-    <div class="titlebar-brand"><span>SOURCE<span class="dot mono">.</span></span><span class="descriptor">WEB INSPECTOR</span></div>
-    <div class="titlebar-actions">
-      <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar" title="Toggle sidebar"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M8 3.5v13"/></svg></button>
-      <button class="icon-btn" id="shortcutsBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.3"/><path d="M7.7 7.7a2.3 2.3 0 1 1 3.4 2c-.7.4-1.1.9-1.1 1.8" stroke-linecap="round"/><circle cx="10" cy="13.9" r=".4" fill="currentColor" stroke="none"/></svg></button>
-      <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.2v2M10 15.8v2M17.8 10h-2M4.2 10h-2M15.4 4.6l-1.4 1.4M6 12.6l-1.4 1.4M15.4 15.4l-1.4-1.4M6 7.4L4.6 6"/></svg></button>
-      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme"></button>
+  <section class="intro" id="intro">
+    <div class="hero-stage" id="heroStage">
+      <canvas id="heroCanvas" tabindex="0" aria-label="Interactive 3D shapes. Drag or use arrow keys to rotate."></canvas>
+      <p class="hero-hint mono" id="heroGrip" title="Drag this label to move the shape" aria-label="Move the 3D shape. Double-click to reset its position.">DRAG TO ROTATE</p>
     </div>
-  </header>
+    <h2 class="title">See how the page is built.</h2>
+    <p>No extensions, no developer tools, no setup. SOURCE. is written for developers, students, and anyone curious about how a page is put together.</p>
+    <div class="steps">
+      <div class="step"><span class="step-num mono">01</span><div class="step-anim anim-url"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="7.3"/><path d="M2.8 10h14.4M10 2.7c2 2 3.1 4.6 3.1 7.3s-1.1 5.3-3.1 7.3c-2-2-3.1-4.6-3.1-7.3S8 4.7 10 2.7Z"/></svg><span class="dot"></span></div><h3>Paste a URL</h3><p>Enter the address of any public page. SOURCE. retrieves its markup, stylesheets and scripts through the inspection API you configure.</p></div>
+      <div class="step"><span class="step-num mono">02</span><div class="step-anim anim-code"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div><h3>Read the source</h3><p>Each file opens in a syntax-highlighted viewer with search, line numbers, and copy or download in one click.</p></div>
+      <div class="step"><span class="step-num mono">03</span><div class="step-anim anim-drop"><span class="tray"></span><span class="square"></span></div><h3>Or drop local files</h3><p>Working offline, or reviewing your own project? Drop in HTML, CSS or JavaScript files. They stay in your browser.</p></div>
+    </div>
+  </section>
 
-  <div class="main-layout">
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-scroll">
-        <div class="sidebar-section">
-          <span class="sidebar-label">INSPECT</span>
-          <button type="button" class="sidebar-item" id="navUrl" data-mode="url"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.3"/><path d="M2.8 10h14.4M10 2.7c2 2 3.1 4.6 3.1 7.3s-1.1 5.3-3.1 7.3c-2-2-3.1-4.6-3.1-7.3S8 4.7 10 2.7Z"/></svg><span>Web URL</span></button>
-          <button type="button" class="sidebar-item" id="navFiles" data-mode="files"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 5.3a1.5 1.5 0 0 1 1.5-1.5h3l1.6 1.8H15a1.5 1.5 0 0 1 1.5 1.5v6.6a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5Z"/></svg><span>Local Files</span></button>
-        </div>
-        <div class="sidebar-section">
-          <span class="sidebar-label">QUICK ACTIONS</span>
-          <button type="button" class="sidebar-item" id="quickUpload"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 13V4M6.6 7.4 10 4l3.4 3.4"/><path d="M3.5 13.5v1.8A1.7 1.7 0 0 0 5.2 17h9.6a1.7 1.7 0 0 0 1.7-1.7v-1.8"/></svg><span>Upload files</span></button>
-          <button type="button" class="sidebar-item" id="quickClear"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.5 6h11M8.3 6V4.6a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1V6M6.5 6l.6 8.3A1.5 1.5 0 0 0 8.6 15.7h2.8a1.5 1.5 0 0 0 1.5-1.4L13.5 6"/></svg><span>Clear workspace</span></button>
-        </div>
-        <div class="sidebar-section" id="recentSection">
-          <span class="sidebar-label">RECENT</span>
-          <div id="recentList"></div>
-          <button type="button" class="sidebar-foot-link" id="clearRecent">Clear recent</button>
-        </div>
-        <div class="sidebar-section" id="filesSection" hidden>
-          <span class="sidebar-label">FILES</span>
-          <div class="explorer-tabs" id="remoteTabs" hidden>
-            <button type="button" data-tab="html" class="selected">HTML <small>1</small></button>
-            <button type="button" data-tab="css">CSS <small>0</small></button>
-            <button type="button" data-tab="javascript">JavaScript <small>0</small></button>
-          </div>
-          <div class="explorer-list" id="resourceList" hidden></div>
-          <div class="explorer-list" id="fileTabs" hidden></div>
-        </div>
+  <!-- ===================== APP AREA: black box + dock ===================== -->
+  <section class="app-area" id="appArea">
+    <div class="black-box" id="blackBox">
+      <div class="box-top">
+        <span class="box-brand">SOURCE<span class="dot">.</span></span>
+        <span class="box-status" id="boxStatus">READY</span>
       </div>
-    </aside>
 
-    <main class="main-pane">
       <section class="inspect-panel" aria-label="Choose what to inspect">
         <div class="mode-tabs" role="tablist">
           <button type="button" role="tab" aria-selected="true" class="mode-tab selected" id="modeUrlTab" data-mode="url">Web URL</button>
@@ -359,7 +428,7 @@ footer p{margin:0}
               <button class="primary-button" id="inspectButton" type="submit"><span id="inspectButtonLabel">Inspect</span> <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M8 6h6v6"/></svg></button>
             </div>
           </form>
-          <p class="hint">Remote inspection requires a connected inspection API — configure it in Settings. Websites may restrict automated access.</p>
+          <p class="hint">Remote inspection needs an inspection API, which you can set under Settings in the dock. Some websites restrict automated access.</p>
         </div>
 
         <div class="mode-panel" id="filesPanel" data-mode-panel="files" hidden>
@@ -370,19 +439,11 @@ footer p{margin:0}
             <p class="supported">HTML · HTM · CSS · JS · MJS · CJS · TXT — up to 1&nbsp;MiB each, 20 files max</p>
             <input id="fileInput" hidden type="file" multiple accept=".html,.htm,.css,.js,.mjs,.cjs,.txt">
           </div>
-          <p class="hint">Files stay in this browser and are never uploaded anywhere.</p>
+          <p class="hint">Files stay in your browser. Nothing is uploaded.</p>
         </div>
       </section>
 
       <div id="message" class="message-box" aria-live="polite"></div>
-
-      <section class="empty-state" id="emptyState">
-        <div class="empty-mark" aria-hidden="true">&lt;/&gt;</div>
-        <h2>Your workspace is ready.</h2>
-        <p>Enter a URL or upload a source file to begin inspecting.</p>
-        <div class="empty-rule"></div>
-        <div class="empty-facts"><span>PUBLIC HTML</span><span>LOCAL FILES</span><span>SOURCE, NOT EXECUTION</span></div>
-      </section>
 
       <section class="workspace" id="workspace" hidden>
         <div class="workspace-head">
@@ -398,6 +459,15 @@ footer p{margin:0}
         </div>
 
         <div class="meta-grid" id="metaGrid" hidden></div>
+
+        <div class="resource-row" id="resourceRow" hidden>
+          <div class="explorer-tabs" id="remoteTabs" hidden>
+            <button type="button" data-tab="html" class="selected">HTML <small>1</small></button>
+            <button type="button" data-tab="css">CSS <small>0</small></button>
+            <button type="button" data-tab="javascript">JavaScript <small>0</small></button>
+          </div>
+          <div class="explorer-chips" id="resourceList" hidden></div>
+        </div>
 
         <div class="code-panel">
           <div class="file-tab-strip" id="fileTabStrip" hidden></div>
@@ -421,15 +491,61 @@ footer p{margin:0}
           </div>
         </div>
       </section>
+    </div>
 
-      <footer>
-        <span><strong>SOURCE<span class="dot">.</span></strong> <small class="mono">v3.0</small></span>
-        <p>Built for understanding, not altering.</p>
-        <p class="footer-note">SOURCE. cannot reveal private server-side code or bypass website restrictions.</p>
-      </footer>
-    </main>
-  </div>
-</div>
+    <!-- The dock — every control the app shell used to split across a titlebar and sidebar now lives here -->
+    <nav class="dock" id="dockNav" aria-label="Actions">
+      <div class="faq-view" id="faqView" aria-label="Frequently asked questions">
+        <div class="faq-head">
+          <span class="faq-title">FAQ</span>
+          <button type="button" class="faq-back" id="faqBack">Back</button>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+      <button type="button" class="dock-btn selected" id="navUrl" data-mode="url" title="Web URL">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.3"/><path d="M2.8 10h14.4M10 2.7c2 2 3.1 4.6 3.1 7.3s-1.1 5.3-3.1 7.3c-2-2-3.1-4.6-3.1-7.3S8 4.7 10 2.7Z"/></svg>
+        <span>URL</span>
+      </button>
+      <button type="button" class="dock-btn" id="navFiles" data-mode="files" title="Local Files">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 5.3a1.5 1.5 0 0 1 1.5-1.5h3l1.6 1.8H15a1.5 1.5 0 0 1 1.5 1.5v6.6a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5Z"/></svg>
+        <span>Files</span>
+      </button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button type="button" class="dock-btn" id="quickUpload" title="Upload files">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 13V4M6.6 7.4 10 4l3.4 3.4"/><path d="M3.5 13.5v1.8A1.7 1.7 0 0 0 5.2 17h9.6a1.7 1.7 0 0 0 1.7-1.7v-1.8"/></svg>
+        <span>Upload</span>
+      </button>
+      <button type="button" class="dock-btn" id="quickClear" title="Clear workspace">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.5 6h11M8.3 6V4.6a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1V6M6.5 6l.6 8.3A1.5 1.5 0 0 0 8.6 15.7h2.8a1.5 1.5 0 0 0 1.5-1.4L13.5 6"/></svg>
+        <span>Clear</span>
+      </button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button type="button" class="dock-btn" id="settingsBtn" title="Settings">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.2v2M10 15.8v2M17.8 10h-2M4.2 10h-2M15.4 4.6l-1.4 1.4M6 12.6l-1.4 1.4M15.4 15.4l-1.4-1.4M6 7.4L4.6 6"/></svg>
+        <span>Settings</span>
+      </button>
+      <button type="button" class="dock-btn" id="shortcutsBtn" title="Keyboard shortcuts">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.3"/><path d="M7.7 7.7a2.3 2.3 0 1 1 3.4 2c-.7.4-1.1.9-1.1 1.8" stroke-linecap="round"/><circle cx="10" cy="13.9" r=".4" fill="currentColor" stroke="none"/></svg>
+        <span>Keys</span>
+      </button>
+      <button type="button" class="dock-btn" id="faqBtn" title="FAQ">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 5h12M4 10h12M4 15h7"/></svg>
+        <span>FAQ</span>
+      </button>
+      <button type="button" class="dock-btn" id="themeToggle" title="Toggle theme">
+        <span>Theme</span>
+      </button>
+    </nav>
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="true" aria-controls="dockNav" aria-label="Hide dock">
+      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5 12.5 10 7 15.5"/></svg>
+    </button>
+  </section>
+
+  <footer>
+    <span><strong>SOURCE<span class="dot">.</span></strong> <small class="mono">v3.1</small></span>
+    <p>Made for reading code, not changing it.</p>
+    <p class="footer-note">SOURCE. cannot show private server-side code or get around website restrictions.</p>
+  </footer>
 </div>
 
 <!-- Settings overlay -->
@@ -442,7 +558,7 @@ footer p{margin:0}
         <input class="api-input" id="apiUrl" type="url" placeholder="https://your-source-api.example.com" autocomplete="off" spellcheck="false">
         <button class="secondary-button" id="saveApi" type="button">Save</button>
       </div>
-      <p class="muted small">Stored in this browser only. Required for Web URL inspection; local file inspection works without it.</p>
+      <p class="muted small">Saved in this browser only. Needed for URL inspection. Local files do not require it.</p>
     </div>
   </div>
 </div>
@@ -454,7 +570,6 @@ footer p{margin:0}
     <div class="overlay-body">
       <ul class="shortcut-list">
         <li><span>Focus search / URL field</span><kbd>/</kbd></li>
-        <li><span>Toggle sidebar</span><kbd>S</kbd></li>
         <li><span>Toggle theme</span><kbd>T</kbd></li>
         <li><span>Close dialog</span><kbd>Esc</kbd></li>
       </ul>
@@ -469,15 +584,14 @@ footer p{margin:0}
   const MAX_FILE=1024*1024, MAX_FILES=20;
   const extensions={html:'html',htm:'html',css:'css',js:'javascript',mjs:'javascript',cjs:'javascript',txt:'text'};
   const $=id=>document.getElementById(id);
-  const ICON_SUN='<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.4v2M10 15.6v2M17.6 10h-2M4.4 10h-2M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4M15.3 15.3l-1.4-1.4M6.1 6.1L4.7 4.7"/></svg>';
-  const ICON_MOON='<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M16.2 11.4A6.5 6.5 0 1 1 8.6 3.8a5.1 5.1 0 0 0 7.6 7.6Z"/></svg>';
-  const state={theme:'dark',files:[],active:0,inspection:null,tab:'html',selectedResource:null,current:null,wrap:false,query:'',api:'',sidebarOpen:true,recent:[]};
+  const ICON_SUN='<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.4v2M10 15.6v2M17.6 10h-2M4.4 10h-2M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4M15.3 15.3l-1.4-1.4M6.1 6.1L4.7 4.7"/></svg><span>Light</span>';
+  const ICON_MOON='<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M16.2 11.4A6.5 6.5 0 1 1 8.6 3.8a5.1 5.1 0 0 0 7.6 7.6Z"/></svg><span>Dark</span>';
+  const state={theme:'dark',files:[],active:0,inspection:null,tab:'html',selectedResource:null,current:null,wrap:false,query:'',api:''};
   const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function languageFor(name){const ext=(name.split('.').pop()||'').toLowerCase();return extensions[ext]||'text';}
   function setMessage(text,type='notice'){const box=$('message');box.className=text?`message ${type}`:'message-box';box.textContent=text;}
   function setTheme(theme){state.theme=theme;document.documentElement.dataset.theme=theme;localStorage.setItem('source-theme',theme);$('themeToggle').innerHTML=theme==='light'?ICON_SUN:ICON_MOON;}
   function formatSize(bytes){if(bytes<1024)return bytes+' B';if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';return (bytes/(1024*1024)).toFixed(2)+' MB';}
-  function timeAgo(ts){const diff=Date.now()-ts,m=Math.floor(diff/60000);if(m<1)return'now';if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h';return Math.floor(h/24)+'d';}
 
   function syntax(source,lang){
     const tokenRE=lang==='html'?/(<!--[\s\S]*?-->|<!doctype\b[^>]*>|<\/?[\w:-]+|\s+[\w:-]+(?=\s*=)|=|"[^"\n]*"|'[^'\n]*'|\/?>)/gi:lang==='css'?/(\/\*[\s\S]*?\*\/|"[^"\n]*"|'[^'\n]*'|#[\da-f]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|s|ms)?\b|[\w-]+(?=\s*:)|\b(?:important|inherit|initial|unset|auto|none|block|flex|grid|absolute|relative)\b)/gi:lang==='javascript'?/(\/\*[\s\S]*?\*\/|\/\/[^\n]*|`[^`]*`|"[^"\n]*"|'[^'\n]*'|\b(?:const|let|var|function|return|if|else|for|while|async|await|new|class|extends|import|from|export|default|try|catch|throw|true|false|null|undefined|this)\b|\b\d+(?:\.\d+)?\b)/g:null;
@@ -501,38 +615,22 @@ footer p{margin:0}
     $('statusSize').textContent='SIZE '+(current?formatSize(new Blob([source]).size):'—');
     $('statusLines').textContent='LINES '+(current?lines.length:'—');
     $('statusInspection').textContent=state.inspection?'REMOTE':(state.files.length?'LOCAL':'—');
+    $('boxStatus').textContent=state.inspection?'REMOTE':(state.files.length?'LOCAL':'READY');
     updateSearchCount();
   }
 
   function updateSearchCount(){const source=state.current?.source||'',q=state.query;let count=0;if(q){let at=0,lower=source.toLocaleLowerCase(),needle=q.toLocaleLowerCase();while((at=lower.indexOf(needle,at))!==-1){count++;at+=needle.length;}}$('matchCount').textContent=q?`${count} found`:'';}
 
-  function setSidebarOpen(open){
-    state.sidebarOpen=open;
-    $('sidebar').classList.toggle('closed',!open);
-    $('sidebarBackdrop').classList.toggle('show',open&&window.innerWidth<=900);
+  function renderFileTabStrip(){
+    $('fileTabStrip').innerHTML=state.files.map((f,i)=>`<button type="button" class="file-tab ${i===state.active?'selected':''}" data-filetab="${i}">${escapeHTML(f.name)}</button>`).join('');
+    document.querySelectorAll('[data-filetab]').forEach(b=>b.addEventListener('click',()=>{state.active=Number(b.dataset.filetab);state.selectedResource=null;render();}));
+    $('fileTabStrip').hidden=state.files.length<2;
   }
-
-  function renderRecent(){
-    const list=$('recentList');
-    if(!state.recent.length){list.innerHTML='<p class="sidebar-empty">Nothing yet — your inspected URLs and loaded files will appear here.</p>';$('clearRecent').hidden=true;return;}
-    $('clearRecent').hidden=false;
-    list.innerHTML=state.recent.map((r,i)=>r.type==='url'
-      ?`<button type="button" class="recent-item" data-recent="${i}"><span class="recent-dot url" aria-hidden="true"></span><span class="recent-label" title="${escapeHTML(r.label)}">${escapeHTML(r.label)}</span><span class="recent-time">${timeAgo(r.time)}</span></button>`
-      :`<div class="recent-item static"><span class="recent-dot files" aria-hidden="true"></span><span class="recent-label" title="${escapeHTML(r.label)}">${escapeHTML(r.label)}</span><span class="recent-time">${timeAgo(r.time)}</span></div>`
-    ).join('');
-    document.querySelectorAll('[data-recent]').forEach(b=>b.addEventListener('click',()=>{
-      const r=state.recent[Number(b.dataset.recent)];
-      if(r&&r.type==='url'){setMode('url');$('url').value=r.url;if(window.innerWidth<=900)setSidebarOpen(false);$('urlForm').dispatchEvent(new Event('submit',{cancelable:true}));}
-    }));
-  }
-  function addRecent(entry){state.recent.unshift(entry);state.recent=state.recent.slice(0,8);try{localStorage.setItem('source-recent',JSON.stringify(state.recent));}catch{}renderRecent();}
-
-  function renderFileNavItem(i,f,activeIdx){return `<button type="button" class="explorer-item ${i===activeIdx&&!state.selectedResource?'selected':''}" data-file="${i}"><span>${escapeHTML(f.name)}</span></button>`;}
 
   function render(){
     const has=!!state.inspection||state.files.length>0;
-    $('emptyState').hidden=has;$('workspace').hidden=!has;$('filesSection').hidden=!has;
-    if(!has){$('fileTabStrip').hidden=true;return;}
+    $('workspace').hidden=!has;
+    if(!has){$('fileTabStrip').hidden=true;$('boxStatus').textContent='READY';return;}
     if(state.inspection){
       const d=state.inspection;
       $('resultEyebrow').textContent='INSPECTION RESULT';
@@ -542,23 +640,19 @@ footer p{margin:0}
       $('resultStatus').className=`status ${d.partial?'partial':'ok'}`;
       $('metaGrid').hidden=false;
       $('metaGrid').innerHTML=[['DESCRIPTION',d.metadata?.description],['CANONICAL URL',d.metadata?.canonical],['VIEWPORT',d.metadata?.viewport],['RESOURCES',`${d.counts?.css??0} CSS · ${d.counts?.javascript??0} JS`]].map(([k,v])=>`<div class="meta-item"><span>${escapeHTML(k)}</span><p title="${escapeHTML(v||'')}">${escapeHTML(v||'Not provided')}</p></div>`).join('');
-      $('remoteTabs').hidden=false;$('fileTabs').hidden=true;$('fileTabStrip').hidden=true;
+      $('resourceRow').hidden=false;$('remoteTabs').hidden=false;$('fileTabStrip').hidden=true;
       document.querySelectorAll('#remoteTabs button').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===state.tab);const count=b.dataset.tab==='html'?1:b.dataset.tab==='css'?(d.css||[]).length:(d.javascript||[]).length;b.querySelector('small').textContent=count;});
       const list=state.tab==='css'?d.css:state.tab==='javascript'?d.javascript:[];
       $('resourceList').hidden=!list.length;
-      $('resourceList').innerHTML=list.map((r,i)=>`<button type="button" class="explorer-item" data-resource="${i}"><span>${escapeHTML(r.name)}</span><span class="res-flag ${r.status==='success'?'':'fail'}">${r.status==='success'?'OK':escapeHTML(r.error||'FAILED')}</span></button>`).join('');
+      $('resourceList').innerHTML=list.map((r,i)=>`<button type="button" class="explorer-chip" data-resource="${i}"><span>${escapeHTML(r.name)}</span><span class="res-flag ${r.status==='success'?'':'fail'}">${r.status==='success'?'OK':escapeHTML(r.error||'FAILED')}</span></button>`).join('');
       document.querySelectorAll('[data-resource]').forEach(b=>b.addEventListener('click',()=>{const item=list[Number(b.dataset.resource)];state.selectedResource={...item,language:state.tab==='css'?'css':'javascript'};document.querySelectorAll('[data-resource]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');renderCode();}));
     }else{
       $('resultEyebrow').textContent='LOCAL FILE WORKSPACE';
       $('resultTitle').textContent=`${state.files.length} file${state.files.length===1?'':'s'} loaded`;
-      $('resultUrl').textContent='Read locally in your browser memory only';
+      $('resultUrl').textContent='Kept in browser memory only';
       $('resultStatus').textContent='LOCAL ONLY';$('resultStatus').className='status ok';
-      $('metaGrid').hidden=true;$('remoteTabs').hidden=true;$('resourceList').hidden=true;$('fileTabs').hidden=false;
-      $('fileTabs').innerHTML=state.files.map((f,i)=>renderFileNavItem(i,f,state.active)).join('');
-      document.querySelectorAll('#fileTabs [data-file]').forEach(b=>b.addEventListener('click',()=>{state.active=Number(b.dataset.file);state.selectedResource=null;render();}));
-      $('fileTabStrip').hidden=state.files.length<2;
-      $('fileTabStrip').innerHTML=state.files.map((f,i)=>`<button type="button" class="file-tab ${i===state.active?'selected':''}" data-filetab="${i}">${escapeHTML(f.name)}</button>`).join('');
-      document.querySelectorAll('[data-filetab]').forEach(b=>b.addEventListener('click',()=>{state.active=Number(b.dataset.filetab);state.selectedResource=null;render();}));
+      $('metaGrid').hidden=true;$('resourceRow').hidden=true;
+      renderFileTabStrip();
     }
     renderCode();
   }
@@ -571,7 +665,7 @@ footer p{margin:0}
     try{parsed=new URL(target);if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password)throw new Error();}
     catch{setMessage('Enter a valid public HTTP or HTTPS URL.','error');return;}
     const api=state.api.replace(/\/+$/,'');
-    if(!api){setMessage('Remote inspection is not connected. Add your inspection API URL in Settings. Local file inspection works without it.','error');return;}
+    if(!api){setMessage('No inspection API is set. Add one in Settings. Local files do not need it.','error');return;}
     state.files=[];state.inspection=null;state.selectedResource=null;render();
     $('inspectButton').disabled=true;$('inspectButtonLabel').textContent='Inspecting…';setMessage('');
     try{
@@ -580,8 +674,7 @@ footer p{margin:0}
       if(!response.ok)throw new Error(data.error||'Inspection failed');
       if(!data||typeof data.html!=='string'||!data.metadata)throw new Error('The inspection API returned an unexpected response.');
       state.inspection=data;state.tab='html';state.selectedResource=null;state.query='';$('searchInput').value='';
-      render();setMessage('Inspection complete. Only retrievable public source is shown.','notice');
-      addRecent({type:'url',label:parsed.href,url:parsed.href,time:Date.now()});
+      render();setMessage('Inspection complete. Only publicly retrievable source is shown.','notice');
     }catch(err){setMessage(err instanceof Error?err.message:'The website could not be reached.','error');}
     finally{$('inspectButton').disabled=false;$('inspectButtonLabel').textContent='Inspect';}
   }
@@ -599,11 +692,50 @@ footer p{margin:0}
     render();
     if(problems.length)setMessage(problems.join(' '),'error');
     else setMessage(accepted.length?`${accepted.length} file${accepted.length===1?'':'s'} loaded locally. Nothing was uploaded.`:'No supported files selected.','notice');
-    if(accepted.length)addRecent({type:'files',label:`${accepted.length} file${accepted.length===1?'':'s'} — ${accepted.map(f=>f.name).slice(0,3).join(', ')}${accepted.length>3?'…':''}`,time:Date.now()});
   }
 
-  async function copySource(){if(!state.current)return;try{await navigator.clipboard.writeText(state.current.source);setMessage('Source copied to clipboard.','notice');}catch{setMessage('Clipboard access is unavailable in this browser.','error');}}
-  function downloadSource(){if(!state.current)return;const blob=new Blob([state.current.source],{type:'text/plain;charset=utf-8'}),link=document.createElement('a'),href=URL.createObjectURL(blob);link.href=href;link.download=state.current.name;link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);}
+  let copyPillTimer=null;
+  const TICK_SVG='<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5 8.2 14 15.5 6.5"/></svg>';
+  function showPill(text){
+    const pill=$('copyPill');
+    pill.innerHTML=`${escapeHTML(text)} ${TICK_SVG}`;
+    pill.setAttribute('aria-label',`${text}. Go to the source.`);
+    pill.classList.add('show');
+    clearTimeout(copyPillTimer);
+    copyPillTimer=setTimeout(()=>pill.classList.remove('show'),2600);
+  }
+  $('copyPill').addEventListener('click',()=>{
+    $('copyPill').classList.remove('show');
+    clearTimeout(copyPillTimer);
+    $('codeScroll').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  async function copySource(){
+    if(!state.current)return;
+    try{
+      await navigator.clipboard.writeText(state.current.source);
+      showPill('Copied to Clipboard');
+    }catch{
+      setMessage('Clipboard access is unavailable in this browser.','error');
+    }
+  }
+  function downloadSource(){
+    if(!state.current){setMessage('There is no source to download yet.','error');return;}
+    try{
+      const blob=new Blob([state.current.source],{type:'text/plain;charset=utf-8'});
+      const href=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=href;
+      link.download=state.current.name||'source.txt';
+      link.style.display='none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(href),1500);
+      showPill('Download successful');
+    }catch{
+      setMessage('This browser blocked the download.','error');
+    }
+  }
   function clear(){state.files=[];state.active=0;state.inspection=null;state.selectedResource=null;state.query='';$('url').value='';$('searchInput').value='';$('fileInput').value='';setMessage('');render();}
 
   function setMode(mode){
@@ -613,14 +745,52 @@ footer p{margin:0}
     $('navUrl').classList.toggle('selected',mode==='url');$('navFiles').classList.toggle('selected',mode==='files');
   }
 
+  $('hbScroll').addEventListener('click',()=>$('mainContent').scrollIntoView({behavior:'smooth'}));
   $('themeToggle').addEventListener('click',()=>setTheme(state.theme==='light'?'dark':'light'));
+  $('headerTheme').addEventListener('click',()=>setTheme(state.theme==='light'?'dark':'light'));
+  function setDockOpen(open){
+    document.body.classList.toggle('dock-closed',!open);
+    const t=$('dockToggle');
+    t.setAttribute('aria-expanded',String(open));
+    t.setAttribute('aria-label',open?'Hide dock':'Show dock');
+  }
+  $('dockToggle').addEventListener('click',()=>setDockOpen(document.body.classList.contains('dock-closed')));
+  setDockOpen(window.innerWidth>=700);
+
+  /* ---------------- FAQ, shown inside the sliding dock ---------------- */
+  const FAQ_ITEMS=[
+    {q:'What does SOURCE. do?',a:'It displays the HTML, CSS and JavaScript that make up a public webpage, as well as files you load from your own device.'},
+    {q:'Do I need to install anything?',a:'No. SOURCE. runs in your browser. There are no extensions, developer tools, or setup steps.'},
+    {q:'Why does URL inspection need an API?',a:'Browsers generally cannot read another site’s source directly. URL requests therefore go through an inspection API that you set in Settings.'},
+    {q:'Are my local files uploaded anywhere?',a:'No. Files are read in your browser and kept in memory until you clear them or close the tab.'},
+    {q:'Can SOURCE. show server-side code?',a:'No. Only what the browser receives can be shown, so server code such as PHP or database queries stays hidden.'},
+    {q:'Does SOURCE. run the page?',a:'No. It shows the source for reading and does not execute the page’s scripts.'},
+    {q:'Which file types can I load?',a:'HTML, HTM, CSS, JS, MJS, CJS and TXT. Each file can be up to 1 MiB, with 20 files at most per selection.'},
+    {q:'Can I copy or download the source?',a:'Yes. Use Copy or Download above the code viewer.'},
+    {q:'Why might a website not inspect?',a:'Some websites restrict automated access or block requests from outside their domain.'},
+    {q:'Can I hide the dock?',a:'Yes. Use the small arrow beside it to slide it out of the way, and select it again to bring it back.'}
+  ];
+  function faqAdd(item){
+    const d=document.createElement('details');
+    d.className='faq-item';
+    d.innerHTML=`<summary>${escapeHTML(item.q)}</summary><p>${escapeHTML(item.a)}</p>`;
+    $('faqList').appendChild(d);
+    return d;
+  }
+  FAQ_ITEMS.forEach(faqAdd);
+  function setFaqOpen(open){
+    document.body.classList.toggle('faq-open',open);
+    $('faqBtn').classList.toggle('selected',open);
+    if(open&&document.body.classList.contains('dock-closed'))setDockOpen(true);
+  }
+  $('faqBtn').addEventListener('click',()=>setFaqOpen(!document.body.classList.contains('faq-open')));
+  $('faqBack').addEventListener('click',()=>setFaqOpen(false));
   $('modeUrlTab').addEventListener('click',()=>setMode('url'));
   $('modeFilesTab').addEventListener('click',()=>setMode('files'));
-  $('navUrl').addEventListener('click',()=>{setMode('url');$('url').focus();if(window.innerWidth<=900)setSidebarOpen(false);});
-  $('navFiles').addEventListener('click',()=>{setMode('files');if(window.innerWidth<=900)setSidebarOpen(false);});
-  $('quickUpload').addEventListener('click',()=>{setMode('files');$('fileInput').click();if(window.innerWidth<=900)setSidebarOpen(false);});
+  $('navUrl').addEventListener('click',()=>{setMode('url');$('url').focus();});
+  $('navFiles').addEventListener('click',()=>{setMode('files');});
+  $('quickUpload').addEventListener('click',()=>{setMode('files');$('fileInput').click();});
   $('quickClear').addEventListener('click',clear);
-  $('clearRecent').addEventListener('click',()=>{state.recent=[];localStorage.removeItem('source-recent');renderRecent();});
 
   $('urlForm').addEventListener('submit',inspectURL);
 
@@ -648,13 +818,12 @@ footer p{margin:0}
   $('shortcutsOverlay').addEventListener('click',e=>{if(e.target.id==='shortcutsOverlay')$('shortcutsOverlay').hidden=true;});
 
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){$('settingsOverlay').hidden=true;$('shortcutsOverlay').hidden=true;if(window.innerWidth<=900)setSidebarOpen(false);}
+    if(e.key==='Escape'){$('settingsOverlay').hidden=true;$('shortcutsOverlay').hidden=true;}
     const tag=(document.activeElement?.tagName||'').toLowerCase();
     const typing=tag==='input'||tag==='textarea';
     if(typing)return;
     if(e.key==='/'){e.preventDefault();if(!$('workspace').hidden)$('searchInput').focus();else $('url').focus();}
     else if(e.key==='t'||e.key==='T'){setTheme(state.theme==='light'?'dark':'light');}
-    else if(e.key==='s'||e.key==='S'){setSidebarOpen(!state.sidebarOpen);}
   });
 
   $('searchInput').addEventListener('input',e=>{state.query=e.target.value;updateSearchCount();});
@@ -664,12 +833,9 @@ footer p{margin:0}
   $('clearWorkspace').addEventListener('click',clear);
   document.querySelectorAll('#remoteTabs [data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;state.selectedResource=null;render();}));
 
-  $('sidebarToggle').addEventListener('click',()=>setSidebarOpen(!state.sidebarOpen));
-  $('sidebarBackdrop').addEventListener('click',()=>setSidebarOpen(false));
-
   /* ---------------- WebGL background scene ---------------- */
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let renderer,scene,camera,knot,blobs=[],mouse={x:0,y:0},rot={x:0,y:0},clockStart=performance.now();
+  let renderer,scene,camera,mouse={x:0,y:0},rot={x:0,y:0},clockStart=performance.now();
 
   function morph(mesh,t,amp){
     const pos=mesh.geometry.attributes.position,base=mesh.userData.base;
@@ -694,20 +860,6 @@ footer p{margin:0}
     camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.1,100);
     camera.position.set(0,0,20);
 
-    const knotGeo=new THREE.TorusKnotGeometry(5.2,1.5,isSmall?90:160,isSmall?10:18,2,3);
-    const knotMat=new THREE.MeshStandardMaterial({color:0xB9501C,emissive:0x3a1506,emissiveIntensity:0.55,roughness:0.35,metalness:0.25});
-    knot=new THREE.Mesh(knotGeo,knotMat);knot.position.set(4,-1.4,-5);scene.add(knot);
-
-    const g1=new THREE.SphereGeometry(3.3,isSmall?22:40,isSmall?22:40);
-    const m1=new THREE.MeshStandardMaterial({color:0xE8822E,emissive:0x2a0f05,emissiveIntensity:0.45,roughness:0.5,metalness:0.1});
-    const blob1=new THREE.Mesh(g1,m1);blob1.position.set(-6.4,2.8,-9);blob1.userData.base=g1.attributes.position.array.slice();
-    scene.add(blob1);blobs.push(blob1);
-
-    const g2=new THREE.SphereGeometry(2,isSmall?18:30,isSmall?18:30);
-    const m2=new THREE.MeshStandardMaterial({color:0x7A3A14,emissive:0x1c0a03,emissiveIntensity:0.4,roughness:0.6,metalness:0.1});
-    const blob2=new THREE.Mesh(g2,m2);blob2.position.set(5.8,3.6,-11);blob2.userData.base=g2.attributes.position.array.slice();
-    scene.add(blob2);blobs.push(blob2);
-
     scene.add(new THREE.AmbientLight(0x3a2416,1.15));
     const p1=new THREE.PointLight(0xFF8A3D,2.3,42);p1.position.set(9,6,7);scene.add(p1);
     const p2=new THREE.PointLight(0xB9501C,1.5,42);p2.position.set(-9,-4,5);scene.add(p2);
@@ -715,8 +867,6 @@ footer p{margin:0}
   }
 
   function renderFrame(t){
-    knot.rotation.x=t*0.06;knot.rotation.y=t*0.09;
-    blobs.forEach((b,i)=>{b.rotation.y=t*0.04*(i+1);morph(b,t*0.4+i*2,0.06);});
     camera.position.x=rot.y;camera.position.y=-rot.x;camera.lookAt(0,0,-5);
     renderer.render(scene,camera);
   }
@@ -751,6 +901,7 @@ footer p{margin:0}
     try{hRenderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});}catch(e){return;}
     const size=200;
     hRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    hRenderer.setClearColor(0x000000,0);
     hRenderer.setSize(size,size,false);
     const hScene=new THREE.Scene();
     const hCamera=new THREE.PerspectiveCamera(40,1,0.1,50);
@@ -769,6 +920,13 @@ footer p{margin:0}
     const sphG=new THREE.SphereGeometry(0.62,24,24);
     const sphM=new THREE.MeshStandardMaterial({color:0xF3B077,emissive:0x1c0a03,emissiveIntensity:0.4,roughness:0.45,metalness:0.15});
     const sph=new THREE.Mesh(sphG,sphM);sph.position.set(-2,-1,-0.6);group.add(sph);
+
+    const octa=new THREE.Mesh(new THREE.OctahedronGeometry(0.46,0),new THREE.MeshStandardMaterial({color:0xFF9340,emissive:0x2a0f05,emissiveIntensity:0.5,roughness:0.4}));
+    octa.position.set(-2.7,1.6,0.5);group.add(octa);
+    const cube=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.62,0.62),new THREE.MeshStandardMaterial({color:0xE8822E,emissive:0x2a0f05,emissiveIntensity:0.4,roughness:0.45,metalness:0.2}));
+    cube.position.set(2.7,-1.5,0.3);group.add(cube);
+    const torus=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.12,16,48),new THREE.MeshStandardMaterial({color:0xF3B077,roughness:0.4}));
+    torus.position.set(0.4,2.2,-1.6);torus.rotation.x=1.1;group.add(torus);
 
     hScene.add(new THREE.AmbientLight(0x3a2416,1.2));
     const hp=new THREE.PointLight(0xFF8A3D,2.6,20);hp.position.set(4,3,5);hScene.add(hp);
@@ -804,6 +962,9 @@ footer p{margin:0}
           group.rotation.x+=velY;
         }
         ico.rotation.x+=0.006;ico.rotation.y+=0.009;
+        octa.rotation.y+=0.014;octa.rotation.x+=0.006;
+        cube.rotation.x+=0.008;cube.rotation.y+=0.011;
+        torus.rotation.z+=0.005;
         sph.rotation.y-=0.005;
         heroKnot.rotation.x+=0.004;
         hRenderer.render(hScene,hCamera);
@@ -812,13 +973,62 @@ footer p{margin:0}
     }
   })();
 
+  /* ---------------- Move the hero shape anywhere on the page ---------------- */
+  (function initHeroMove(){
+    const stage=$('heroStage'),grip=$('heroGrip');
+    if(!stage||!grip)return;
+    let placeholder=null,dragging=false,offX=0,offY=0;
+    function detach(){
+      if(stage.classList.contains('floating'))return;
+      const r=stage.getBoundingClientRect();
+      placeholder=document.createElement('div');
+      placeholder.style.height=r.height+'px';
+      placeholder.style.marginBottom='6px';
+      stage.parentNode.insertBefore(placeholder,stage);
+      document.body.appendChild(stage);
+      stage.classList.add('floating');
+      stage.style.width=r.width+'px';
+      stage.style.left=r.left+'px';
+      stage.style.top=r.top+'px';
+    }
+    function place(x,y){
+      stage.style.left=x+'px';
+      stage.style.top=y+'px';
+    }
+    grip.addEventListener('pointerdown',e=>{
+      detach();
+      dragging=true;
+      const r=stage.getBoundingClientRect();
+      offX=e.clientX-r.left;offY=e.clientY-r.top;
+      grip.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+    });
+    grip.addEventListener('pointermove',e=>{if(dragging)place(e.clientX-offX,e.clientY-offY);});
+    const stop=()=>{dragging=false;};
+    grip.addEventListener('pointerup',stop);
+    grip.addEventListener('pointercancel',stop);
+    grip.addEventListener('dblclick',()=>{
+      if(!placeholder)return;
+      stage.classList.remove('floating');
+      stage.style.cssText='';
+      placeholder.replaceWith(stage);
+      placeholder=null;
+    });
+    grip.addEventListener('keydown',e=>{
+      const step=e.shiftKey?40:12;
+      const move={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+      if(!move)return;
+      e.preventDefault();
+      detach();
+      const r=stage.getBoundingClientRect();
+      place(r.left+move[0],r.top+move[1]);
+    });
+  })();
+
   // Init
   const savedTheme=localStorage.getItem('source-theme');
   setTheme(savedTheme==='dark'||savedTheme==='light'?savedTheme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
   state.api=localStorage.getItem('source-api-url')||'';$('apiUrl').value=state.api;
-  try{state.recent=JSON.parse(localStorage.getItem('source-recent')||'[]');}catch{state.recent=[];}
-  renderRecent();
-  setSidebarOpen(window.matchMedia('(min-width: 901px)').matches);
   render();
 })();
 </script>
