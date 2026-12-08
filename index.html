@@ -523,18 +523,18 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
   <!-- ===================== BOTTOM BAR: FAQ + Settings ===================== -->
   <section class="bottom-bar" aria-label="FAQ and settings">
     <div class="bottom-icons">
-      <button type="button" class="css-btn" id="faqBtn" aria-expanded="false" aria-controls="faqPanel"><span class="icon-faq" aria-hidden="true"></span>FAQ</button>
-      <button type="button" class="css-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel"><span class="icon-gear" aria-hidden="true"></span>Settings</button>
+      <button type="button" class="css-btn" id="faqBtn" aria-expanded="true" aria-controls="faqPanel"><span class="icon-faq" aria-hidden="true"></span>FAQ</button>
+      <button type="button" class="css-btn" id="settingsBtn" aria-expanded="true" aria-controls="settingsPanel"><span class="icon-gear" aria-hidden="true"></span>Settings</button>
     </div>
 
-    <div class="bottom-panel" id="faqPanel" hidden>
+    <div class="bottom-panel" id="faqPanel">
       <div class="bottom-panel-head">Curious things, answered</div>
       <div class="bottom-panel-body">
         <div class="faq-list" id="faqList"></div>
       </div>
     </div>
 
-    <div class="bottom-panel" id="settingsPanel" hidden>
+    <div class="bottom-panel" id="settingsPanel">
       <div class="bottom-panel-head">Settings</div>
       <div class="bottom-panel-body">
         <div class="setting-row">
