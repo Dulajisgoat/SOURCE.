@@ -1001,7 +1001,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     });
   }
 
-  /* ---------------- Interactive hero scene (draggable) ---------------- */
+  /* ---------------- Interactive hero scene (draggable): one large cube with small cubes orbiting it ---------------- */
   (function initHero(){
     const canvas=$('heroCanvas');
     if(!canvas||typeof THREE==='undefined')return;
@@ -1017,24 +1017,25 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
     const group=new THREE.Group();
     hScene.add(group);
 
-    const knotG=new THREE.TorusKnotGeometry(1.5,0.45,110,12,2,3);
-    const knotM=new THREE.MeshStandardMaterial({color:0xE8822E,emissive:0x2a0f05,emissiveIntensity:0.5,roughness:0.35,metalness:0.3});
-    const heroKnot=new THREE.Mesh(knotG,knotM);group.add(heroKnot);
+    const mainCubeG=new THREE.BoxGeometry(1.7,1.7,1.7);
+    const mainCubeM=new THREE.MeshStandardMaterial({color:0xE8822E,emissive:0x2a0f05,emissiveIntensity:0.45,roughness:0.35,metalness:0.3});
+    const mainCube=new THREE.Mesh(mainCubeG,mainCubeM);group.add(mainCube);
 
-    const icoG=new THREE.IcosahedronGeometry(1.1,0);
-    const icoM=new THREE.MeshStandardMaterial({color:0xB9501C,roughness:0.5,metalness:0.2,wireframe:true});
-    const ico=new THREE.Mesh(icoG,icoM);ico.position.set(2.1,1.1,-1);group.add(ico);
-
-    const sphG=new THREE.SphereGeometry(0.62,24,24);
-    const sphM=new THREE.MeshStandardMaterial({color:0xF3B077,emissive:0x1c0a03,emissiveIntensity:0.4,roughness:0.45,metalness:0.15});
-    const sph=new THREE.Mesh(sphG,sphM);sph.position.set(-2,-1,-0.6);group.add(sph);
-
-    const octa=new THREE.Mesh(new THREE.OctahedronGeometry(0.46,0),new THREE.MeshStandardMaterial({color:0xFF9340,emissive:0x2a0f05,emissiveIntensity:0.5,roughness:0.4}));
-    octa.position.set(-2.7,1.6,0.5);group.add(octa);
-    const cube=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.62,0.62),new THREE.MeshStandardMaterial({color:0xE8822E,emissive:0x2a0f05,emissiveIntensity:0.4,roughness:0.45,metalness:0.2}));
-    cube.position.set(2.7,-1.5,0.3);group.add(cube);
-    const torus=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.12,16,48),new THREE.MeshStandardMaterial({color:0xF3B077,roughness:0.4}));
-    torus.position.set(0.4,2.2,-1.6);torus.rotation.x=1.1;group.add(torus);
+    const floaters=[];
+    const floaterColors=[0xB9501C,0xF3B077,0xFF9340,0xE8822E,0xB9501C,0xF3B077];
+    for(let i=0;i<6;i++){
+      const s=0.28+Math.random()*0.22;
+      const g=new THREE.BoxGeometry(s,s,s);
+      const m=new THREE.MeshStandardMaterial({color:floaterColors[i%floaterColors.length],emissive:0x1c0a03,emissiveIntensity:0.4,roughness:0.4,metalness:0.2});
+      const mesh=new THREE.Mesh(g,m);
+      const angle=(i/6)*Math.PI*2;
+      const radius=2.3+Math.random()*0.5;
+      const height=(Math.random()-0.5)*1.6;
+      mesh.position.set(Math.cos(angle)*radius,height,Math.sin(angle)*radius);
+      mesh.userData={angle,radius,height,speed:0.25+Math.random()*0.25,spinX:(Math.random()-0.5)*0.02,spinY:(Math.random()-0.5)*0.02};
+      group.add(mesh);
+      floaters.push(mesh);
+    }
 
     hScene.add(new THREE.AmbientLight(0x3a2416,1.2));
     const hp=new THREE.PointLight(0xFF8A3D,2.6,20);hp.position.set(4,3,5);hScene.add(hp);
@@ -1069,12 +1070,16 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
           group.rotation.y+=velX+0.003;
           group.rotation.x+=velY;
         }
-        ico.rotation.x+=0.006;ico.rotation.y+=0.009;
-        octa.rotation.y+=0.014;octa.rotation.x+=0.006;
-        cube.rotation.x+=0.008;cube.rotation.y+=0.011;
-        torus.rotation.z+=0.005;
-        sph.rotation.y-=0.005;
-        heroKnot.rotation.x+=0.004;
+        mainCube.rotation.x+=0.006;
+        mainCube.rotation.y+=0.009;
+        floaters.forEach(f=>{
+          f.userData.angle+=f.userData.speed*0.01;
+          f.position.x=Math.cos(f.userData.angle)*f.userData.radius;
+          f.position.z=Math.sin(f.userData.angle)*f.userData.radius;
+          f.position.y=f.userData.height+Math.sin(f.userData.angle*2)*0.25;
+          f.rotation.x+=f.userData.spinX;
+          f.rotation.y+=f.userData.spinY;
+        });
         hRenderer.render(hScene,hCamera);
       }
       heroAnimate();
