@@ -28,7 +28,6 @@
   --vignette:radial-gradient(ellipse at 50% 30%,transparent 0%,rgba(8,5,3,.78) 92%);
   --bg-filter:none;--bg-opacity:1;
   --hb-bg:#F2770F;--hb-bg-2:#FF9340;--hb-text:#1C0D04;
-  --arrow-color:#FFC46B;--arrow-outline:rgba(0,0,0,.4);
   --ease:cubic-bezier(.3,.1,.2,1);
   color-scheme:dark;
 }
@@ -39,7 +38,6 @@ html[data-theme="light"]{
   --tok-tag:#9C5A2E;--tok-attr:#8A6F2E;--tok-string:#3F7F5D;--tok-comment:#938A80;--tok-value:#4D7295;--tok-number:#8458A0;
   --vignette:radial-gradient(ellipse at 50% 30%,transparent 0%,rgba(250,242,232,.82) 92%);
   --bg-filter:brightness(1.75) saturate(.7);--bg-opacity:.55;
-  --arrow-color:#B9501C;--arrow-outline:rgba(255,255,255,.6);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -68,13 +66,15 @@ body.no-webgl{background:radial-gradient(ellipse at 30% 20%,#3a1c0c 0%,var(--bg)
 @keyframes hbBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 @media(prefers-reduced-motion:reduce){.hb-chevron{animation:none}}
 
-/* Guide arrow: lives in page coordinates, from the hero title down to "On your device." */
+/* Guide arrow: a snake-like arrow in page coordinates, from the hero title down to "On your device."
+   Orange body with a black outline so it reads on the orange hero and on the dark page. */
 .guide-arrow{position:absolute;top:0;left:0;width:100%;height:0;z-index:3;pointer-events:none;overflow:visible}
 .guide-arrow svg{position:absolute;top:0;left:0;overflow:visible}
-.guide-outline{fill:none;stroke:var(--arrow-outline);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.guide-line{fill:none;stroke:var(--arrow-color);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
-.guide-head{fill:none;stroke:var(--arrow-color);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s var(--ease)}
-.guide-head.show{opacity:1}
+.guide-outline{fill:none;stroke:#000;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.guide-line{fill:none;stroke:#FF9340;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.guide-head-outline{fill:none;stroke:#000;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s var(--ease)}
+.guide-head{fill:none;stroke:#FF9340;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s var(--ease)}
+.guide-head-outline.show,.guide-head.show{opacity:1}
 
 /* Page wrapper + intro */
 .page{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:26px 28px 0}
@@ -393,6 +393,7 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
   <svg id="guideSvg" xmlns="http://www.w3.org/2000/svg">
     <path id="guideOutline" class="guide-outline" d="M0 0"/>
     <path id="guideLine" class="guide-line" d="M0 0"/>
+    <path id="guideHeadOutline" class="guide-head-outline" d="M0 0"/>
     <path id="guideHead" class="guide-head" d="M0 0"/>
   </svg>
 </div>
@@ -790,57 +791,90 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
   $('modeUrlTab').addEventListener('click',()=>setMode('url'));
   $('modeFilesTab').addEventListener('click',()=>setMode('files'));
 
-  /* ---------------- Guide arrow: draws from the hero title to "On your device." ---------------- */
+  /* ---------------- Guide arrow: snake-like path from the hero title to "On your device." ---------------- */
   (function initGuideArrow(){
-    const wrap=$('guideArrow'),svg=$('guideSvg');
-    const outline=$('guideOutline'),line=$('guideLine'),head=$('guideHead');
+    const svg=$('guideSvg');
+    const outline=$('guideOutline'),line=$('guideLine');
+    const headOutline=$('guideHeadOutline'),head=$('guideHead');
     const startEl=document.querySelector('.hb-quote');
     const endEl=document.querySelector('#deviceSection h2');
-    if(!wrap||!svg||!startEl||!endEl)return;
-    let len=0,S=null,E=null,ticking=false;
+    if(!svg||!outline||!line||!headOutline||!head||!startEl||!endEl)return;
 
-    function layout(){
-      const W=document.documentElement.clientWidth;
-      const H=document.documentElement.scrollHeight;
-      const sy0=window.scrollY||0;
-      const sr=startEl.getBoundingClientRect();
-      const er=endEl.getBoundingClientRect();
-      const sx=sr.left+sr.width*0.85, sy=sr.bottom+sy0+12;
-      const ex=er.left-26, ey=er.top+sy0+er.height*0.45;
-      S={x:sx,y:sy};E={x:ex,y:ey};
-      const dy=ey-sy;
-      const d=`M${sx} ${sy} C ${sx-W*0.22} ${sy+dy*0.25}, ${ex+W*0.18} ${sy+dy*0.7}, ${ex} ${ey}`;
-      const hd=`M${ex-14} ${ey-10} L${ex} ${ey} L${ex-14} ${ey+10}`;
-      svg.setAttribute('width',W);
-      svg.setAttribute('height',H);
-      svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-      outline.setAttribute('d',d);
-      line.setAttribute('d',d);
-      head.setAttribute('d',hd);
-      try{len=line.getTotalLength();}catch(e){return;}
-      line.style.strokeDasharray=len;
-      outline.style.strokeDasharray=len;
-      update();
+    let len=0,tip=null,ticking=false,ready=false;
+
+    function build(){
+      try{
+        const W=document.documentElement.clientWidth;
+        const H=document.documentElement.scrollHeight;
+        const sy0=window.scrollY||0;
+        const sr=startEl.getBoundingClientRect();
+        const er=endEl.getBoundingClientRect();
+
+        // Start under the middle of the hero title, end just above and left of the heading
+        const x0=sr.left+sr.width*0.5, y0=sr.bottom+sy0+12;
+        const x1=er.left+14,           y1=er.top+sy0-26;
+
+        // Snake: sideways sine wave that eases in and out so both ends land exactly
+        const amp=Math.min(W*0.07,70);
+        const waves=3;
+        const N=180;
+        const pts=[];
+        for(let i=0;i<=N;i++){
+          const t=i/N;
+          const taper=Math.sin(Math.PI*t);
+          const x=x0+(x1-x0)*t+amp*Math.sin(2*Math.PI*waves*t)*taper;
+          const y=y0+(y1-y0)*t;
+          pts.push([x,y]);
+        }
+        const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+
+        // Arrowhead aligned to the path's final direction
+        const a=pts[N-1],b=pts[N];
+        const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+        const L=16,spread=0.5;
+        const lx=b[0]-L*Math.cos(ang-spread), ly=b[1]-L*Math.sin(ang-spread);
+        const rx=b[0]-L*Math.cos(ang+spread), ry=b[1]-L*Math.sin(ang+spread);
+        const hd=`M${lx.toFixed(1)} ${ly.toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)} L${rx.toFixed(1)} ${ry.toFixed(1)}`;
+
+        svg.setAttribute('width',W);
+        svg.setAttribute('height',H);
+        svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+        outline.setAttribute('d',d);
+        line.setAttribute('d',d);
+        headOutline.setAttribute('d',hd);
+        head.setAttribute('d',hd);
+
+        len=line.getTotalLength();
+        line.style.strokeDasharray=len;
+        outline.style.strokeDasharray=len;
+        tip={y0,y1};
+        ready=true;
+        update();
+      }catch(err){
+        ready=false;
+      }
     }
 
     function update(){
       ticking=false;
-      if(!S||!E||!len)return;
+      if(!ready||!tip||!len)return;
       const y=window.scrollY||0;
       let p=0;
-      if(y>20)p=(y+window.innerHeight*0.55-S.y)/(E.y-S.y);
+      if(y>20)p=(y+window.innerHeight*0.6-tip.y0)/(tip.y1-tip.y0);
       p=Math.max(0,Math.min(1,p));
       line.style.strokeDashoffset=len*(1-p);
       outline.style.strokeDashoffset=len*(1-p);
-      head.classList.toggle('show',p>0.92);
+      const show=p>0.95?'show':'';
+      head.setAttribute('class',`guide-head ${show}`);
+      headOutline.setAttribute('class',`guide-head-outline ${show}`);
     }
 
     function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
     window.addEventListener('scroll',onScroll,{passive:true});
-    window.addEventListener('resize',layout);
-    window.addEventListener('load',layout);
-    setTimeout(layout,1500);
-    layout();
+    window.addEventListener('resize',build);
+    window.addEventListener('load',build);
+    setTimeout(build,1500);
+    build();
   })();
 
   /* ---------------- FAQ and Settings panels (below the page) ---------------- */
