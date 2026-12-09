@@ -412,7 +412,6 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
   <!-- ===================== ON YOUR DEVICE ===================== -->
   <section class="device-section" id="deviceSection">
     <div class="device-text">
-      <span class="eyebrow mono">ANYWHERE</span>
       <h2>On your device.</h2>
       <p>Phones, tablets, Chromebooks, and managed browsers often hide “View Source.” SOURCE. works the same on any device with a browser.</p>
     </div>
@@ -810,9 +809,9 @@ body.revealed #mainContent{animation:revealUp .9s .14s var(--ease) forwards}
         const sr=startEl.getBoundingClientRect();
         const er=endEl.getBoundingClientRect();
 
-        // Start under the middle of the hero title, end just above and left of the heading
+        // Start under the middle of the hero title, end on the "On your device." heading
         const x0=sr.left+sr.width*0.5, y0=sr.bottom+sy0+12;
-        const x1=er.left+14,           y1=er.top+sy0-26;
+        const x1=er.left+Math.min(er.width*0.35,140), y1=er.top+sy0-14;
 
         // Snake: sideways sine wave that eases in and out so both ends land exactly
         const amp=Math.min(W*0.07,70);
